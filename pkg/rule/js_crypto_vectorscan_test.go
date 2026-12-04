@@ -21,6 +21,11 @@ func TestClientSideAESVariablePassphraseVectorscan(t *testing.T) {
 	require.Len(t, matches, 1)
 	require.Equal(t, "S7nthetic/passphrase", string(matches[0].NamedGroups["token"]))
 
+	matches, err = m.Match([]byte(bundledAESAliasFixture))
+	require.NoError(t, err)
+	require.Len(t, matches, 1)
+	require.Equal(t, "Synthet1cKey!123", string(matches[0].NamedGroups["direct_parsed_crypto_key"]))
+
 	matches, err = m.Match([]byte(`const q="S7nthetic/passphrase";CryptoJS.AES.encrypt(payload,runtimeKey,{iv:q})`))
 	require.NoError(t, err)
 	require.Empty(t, matches)

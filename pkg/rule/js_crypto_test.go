@@ -8,6 +8,41 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const bundledAESAliasFixture = "function wrap(p){var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\"),k=h;return lib.crypto.AES.encrypt(p,k,{mode:lib.crypto.mode.ECB,padding:lib.crypto.pad.Pkcs7})}"
+
+func TestClientSideAESParsedKeyAliases(t *testing.T) {
+	rule := loadBuiltinRuleByID(t, "leaklens.js.crypto.1")
+	m, err := matcher.NewPortableRegexp([]*types.Rule{rule}, 0)
+	require.NoError(t, err)
+	defer m.Close()
+
+	for _, tc := range []struct {
+		name, source string
+		wantKey      bool
+	}{
+		{"direct key on a member receiver", "var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\");lib.crypto.AES.encrypt(p,h);", true},
+		{"local alias", "var h=lib.enc.Utf8.parse(\"Synthet1cKey!123\");var k=h;lib.AES.encrypt(p,k);", true},
+		{"member receiver and comma-declared alias", bundledAESAliasFixture, true},
+		{"decrypt with alias in function", "var lib=loadCrypto(),h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\");function unwrap(p){var k=h;return lib.crypto.AES.decrypt(p,k)}", true},
+		{"different receiver", "var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\"),k=h;lib.other.AES.encrypt(p,k);", false},
+		{"alias used only as IV", "var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\"),k=h;lib.crypto.AES.encrypt(p,runtimeKey,{iv:k});", false},
+		{"alias initialized from member of parsed value", "var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\"),k=h.words;lib.crypto.AES.encrypt(p,k);", false},
+		{"key argument is a computed expression", "var h=lib.crypto.enc.Utf8.parse(\"Synthet1cKey!123\"),k=h;lib.crypto.AES.encrypt(p,k||runtimeKey);", false},
+		{"runtime input to parser", "var h=lib.crypto.enc.Utf8.parse(runtimeKey),k=h;lib.crypto.AES.encrypt(p,k);", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			matches, err := m.Match([]byte(tc.source))
+			require.NoError(t, err)
+			if !tc.wantKey {
+				require.Empty(t, matches)
+				return
+			}
+			require.Len(t, matches, 1)
+			require.Equal(t, "Synthet1cKey!123", string(matches[0].NamedGroups["direct_parsed_crypto_key"]))
+		})
+	}
+}
+
 func TestClientSideAESKeyCandidate(t *testing.T) {
 	rule := loadBuiltinRuleByID(t, "leaklens.js.crypto.1")
 	m, err := matcher.NewPortableRegexp([]*types.Rule{rule}, 0)

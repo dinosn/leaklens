@@ -365,9 +365,9 @@ func runURLScan(cmd *cobra.Command, urls []string) error {
 	if !cmd.Flags().Changed("output") {
 		scanOutputPath = ":memory:"
 	}
-	urls = filterResolvableURLs(scanCommandContext(cmd), cmd, urls)
-	if len(urls) == 0 {
-		return nil
+	urls, err := filterResolvableURLs(scanCommandContext(cmd), cmd, urls)
+	if err != nil {
+		return err
 	}
 	if scanAI {
 		if err := prepareAIOutput(urls[0], true, urls); err != nil {
@@ -392,8 +392,8 @@ func runCrawlScan(cmd *cobra.Command, targetURL string) error {
 			return fmt.Errorf("invalid --crawl-timeout: %w", err)
 		}
 	}
-	if len(filterResolvableURLs(scanCommandContext(cmd), cmd, []string{targetURL})) == 0 {
-		return nil
+	if _, err := filterResolvableURLs(scanCommandContext(cmd), cmd, []string{targetURL}); err != nil {
+		return err
 	}
 	if scanAI {
 		if err := prepareAIOutput(targetURL, true, []string{targetURL}); err != nil {
@@ -1056,13 +1056,9 @@ func runEnumeratorScan(cmd *cobra.Command, enumerator enum.Enumerator) error {
 // HELPERS
 // =============================================================================
 
-func filterResolvableURLs(ctx context.Context, cmd *cobra.Command, urls []string) []string {
-	if len(urls) == 0 {
-		return nil
-	}
-
+func filterResolvableURLs(ctx context.Context, cmd *cobra.Command, urls []string) ([]string, error) {
 	resolvedHosts := make(map[string]bool)
-	warnedHosts := make(map[string]bool)
+	var unresolvedHosts []string
 	filtered := make([]string, 0, len(urls))
 
 	for _, rawURL := range urls {
@@ -1082,18 +1078,27 @@ func filterResolvableURLs(ctx context.Context, cmd *cobra.Command, urls []string
 		if !ok {
 			resolved = hostResolves(ctx, host)
 			resolvedHosts[host] = resolved
+			if !resolved {
+				unresolvedHosts = append(unresolvedHosts, host)
+			}
 		}
 		if resolved {
 			filtered = append(filtered, rawURL)
-			continue
-		}
-		if !quiet && !warnedHosts[host] {
-			fmt.Fprintf(cmd.ErrOrStderr(), "warning: host does not resolve, skipping URL(s) for %s\n", host)
-			warnedHosts[host] = true
 		}
 	}
 
-	return filtered
+	if len(filtered) == 0 && len(unresolvedHosts) > 0 {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		return nil, fmt.Errorf("DNS lookup failed for all scan targets: %s", strings.Join(unresolvedHosts, ", "))
+	}
+	if !quiet {
+		for _, host := range unresolvedHosts {
+			fmt.Fprintf(cmd.ErrOrStderr(), "warning: host does not resolve, skipping URL(s) for %s\n", host)
+		}
+	}
+	return filtered, nil
 }
 
 func scanCommandContext(cmd *cobra.Command) context.Context {

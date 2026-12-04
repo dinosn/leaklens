@@ -265,7 +265,7 @@ func TestRunScan_URLFileSkipsUnresolvedHosts(t *testing.T) {
 	}
 }
 
-func TestRunCrawlScanSkipsUnresolvedHostBeforeCrawler(t *testing.T) {
+func TestScanFailsWhenEveryURLIsUnresolved(t *testing.T) {
 	rulePath := writeRegressionRule(t)
 	setScanGlobalsForRegression(t, rulePath, ":memory:")
 
@@ -277,18 +277,30 @@ func TestRunCrawlScanSkipsUnresolvedHostBeforeCrawler(t *testing.T) {
 		return nil, &net.DNSError{Err: "no such host", Name: host}
 	}
 
-	var errOut bytes.Buffer
-	cmd := &cobra.Command{}
-	cmd.SetErr(&errOut)
-
-	if err := runCrawlScan(cmd, "https://missing.example.test"); err != nil {
-		t.Fatalf("runCrawlScan failed: %v", err)
-	}
-	if strings.Count(errOut.String(), "host does not resolve") != 1 {
-		t.Fatalf("expected one unresolved host warning, got stderr: %s", errOut.String())
-	}
-	if strings.Contains(errOut.String(), "Crawling ") {
-		t.Fatalf("unresolved crawl target should be skipped before crawler starts, got stderr: %s", errOut.String())
+	const target = "https://missing.example.test/app.js"
+	for _, tc := range []struct {
+		name string
+		run  func(*cobra.Command) error
+	}{
+		{"direct URL", func(cmd *cobra.Command) error { return runURLScan(cmd, []string{target}) }},
+		{"URL list", func(cmd *cobra.Command) error { return runURLScan(cmd, []string{target, target + "?v=2"}) }},
+		{"crawl", func(cmd *cobra.Command) error { return runCrawlScan(cmd, target) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			oldQuiet := quiet
+			t.Cleanup(func() { quiet = oldQuiet })
+			quiet = true
+			var out bytes.Buffer
+			cmd := &cobra.Command{}
+			cmd.SetOut(&out)
+			err := tc.run(cmd)
+			if err == nil || !strings.Contains(err.Error(), "DNS") || !strings.Contains(err.Error(), "missing.example.test") {
+				t.Fatalf("expected an actionable DNS error in quiet mode, got %v", err)
+			}
+			if out.Len() != 0 {
+				t.Fatalf("unresolved URLs should return before scanning, got stdout: %s", &out)
+			}
+		})
 	}
 }
 

@@ -153,12 +153,13 @@ func TestFilterResolvableURLsSkipsUnresolvedHostsOnce(t *testing.T) {
 	cmd := &cobra.Command{}
 	cmd.SetErr(&errOut)
 
-	got := filterResolvableURLs(context.Background(), cmd, []string{
+	got, err := filterResolvableURLs(context.Background(), cmd, []string{
 		"https://missing.example.test/app.js",
 		"https://ok.example.test/app.js",
 		"https://missing.example.test/other.js",
 	})
 
+	require.NoError(t, err)
 	require.Equal(t, []string{"https://ok.example.test/app.js"}, got)
 	assert.Equal(t, 1, calls["missing.example.test"])
 	assert.Equal(t, 1, calls["ok.example.test"])

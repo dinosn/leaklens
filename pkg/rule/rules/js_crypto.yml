@@ -128,22 +128,32 @@ rules:
           \k<variable_aes_passphrase_source> \b
         )
       |
-        (?:var|let|const) \s+
-        (?P<direct_parsed_crypto_key_var>[A-Za-z_$][\w$]{0,63})
-        \s* = \s*
-        (?P<direct_parsed_crypto_alias>[A-Za-z_$][\w$]{0,63})
-        \s* \. \s* enc \s* \. \s* Utf8 \s* \. \s* parse
-        \s* \( \s* ["']
-        (?P<direct_parsed_crypto_key>
-          (?=[^\s"'\\]*[A-Za-z])
-          (?=[^\s"'\\]*(?:[0-9]|[^A-Za-z0-9\s"'\\]))
-          (?:[^\s"'\\]{16}|[^\s"'\\]{24}|[^\s"'\\]{32})
-        )
-        ["'] \s* \)
-        (?=
-          [\s\S]{0,1600}
-          \k<direct_parsed_crypto_alias> \s* \. \s* AES \s* \. \s* (?:encrypt|decrypt)
-          \s* \( [^,;\r\n]{1,700} , \s* \k<direct_parsed_crypto_key_var> \b
+        (?-i:
+          (?: (?:var|let|const) \s+ | (?<=,) \s* )
+          (?P<direct_parsed_crypto_key_var>[A-Za-z_$][\w$]{0,63})
+          \s* = \s*
+          (?P<direct_parsed_crypto_alias>[A-Za-z_$][\w$]{0,63}(?:\s*\.\s*[A-Za-z_$][\w$]{0,63}){0,4})
+          \s* \. \s* enc \s* \. \s* Utf8 \s* \. \s* parse
+          \s* \( \s* ["']
+          (?P<direct_parsed_crypto_key>
+            (?=[^\s"'\\]*[A-Za-z])
+            (?=[^\s"'\\]*(?:[0-9]|[^A-Za-z0-9\s"'\\]))
+            (?:[^\s"'\\]{16}|[^\s"'\\]{24}|[^\s"'\\]{32})
+          )
+          ["'] \s* \)
+          (?=
+            (?:
+              (?: \s* , \s* | [\s\S]{0,1600}? \b (?:var|let|const) \s+ )
+              (?P<direct_parsed_key_alias_var>[A-Za-z_$][\w$]{0,63})
+              \s* = \s* \k<direct_parsed_crypto_key_var> \s* [;,]
+            )?
+            [\s\S]{0,1600}?
+            (?<![\w$.])
+            \k<direct_parsed_crypto_alias> \s* \. \s* AES \s* \. \s* (?:encrypt|decrypt)
+            \s* \( [^,;\r\n]{1,700} , \s*
+            (?(direct_parsed_key_alias_var) \k<direct_parsed_key_alias_var> | \k<direct_parsed_crypto_key_var>)
+            \s* (?=[,)])
+          )
         )
       |
         (?P<parsed_crypto_key_source>[A-Za-z_$][\w$]{0,63})
@@ -296,7 +306,8 @@ rules:
       quoted hex-encoded AES key properties, narrow minified AES length-guard
       patterns, React configuration values proven to flow into an AES call,
       literal and variable-backed AES key/passphrase arguments, direct and variable-backed CryptoJS
-      Utf8-parsed keys, PBKDF2-derived passphrases proven to flow into AES, and the observed g_ac convention
+      Utf8-parsed keys (including a local alias and dotted crypto receivers),
+      PBKDF2-derived passphrases proven to flow into AES, and the observed g_ac convention
       while avoiding generic key and string matches.
   - name: Client-Side AES Password Encryption Flow
     id: leaklens.js.crypto.2
