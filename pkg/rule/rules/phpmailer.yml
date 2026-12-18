@@ -3,12 +3,14 @@ rules:
 - name: PHPMailer Credentials
   id: np.phpmailer.1
 
+  # Consume intervening lines once. Repeating overlapping whitespace and
+  # wildcard groups previously timed out on the bundled examples.
   pattern: |
     (?x)
-    \$mail->Host     \s* = \s* '([^'\n]{5,})'; \s* (?: //.* )?
-    (?: \s* .* \s* ){0,3}
-    \$mail->Username \s* = \s* '([^'\n]{5,})'; \s* (?: //.* )?
-    (?: \s* .* \s* ){0,3}
+    \$mail->Host     \s* = \s* '([^'\n]{5,})'; (?: [ \t]* //[^\n]* \n )? \s*
+    (?: \S [^\n]* \n \s* ){0,3}?
+    \$mail->Username \s* = \s* '([^'\n]{5,})'; (?: [ \t]* //[^\n]* \n )? \s*
+    (?: \S [^\n]* \n \s* ){0,3}?
     \$mail->Password \s* = \s* '([^'\n]{5,})';
 
   categories: [fuzzy, secret]

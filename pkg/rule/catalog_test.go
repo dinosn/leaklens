@@ -117,3 +117,28 @@ func TestCatalogRejectsAmbiguity(t *testing.T) {
 		}
 	}
 }
+
+func TestMailerFixtureWithoutFinalField(t *testing.T) {
+	rs, err := rule.NewLoader().LoadBuiltinRules()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range rs {
+		if r.ID != "np.phpmailer.1" {
+			continue
+		}
+		engine, err := matcher.New(matcher.Config{Rules: []*types.Rule{r}, FailOnRuleError: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer engine.Close()
+		for i, s := range r.Examples {
+			missing := strings.ReplaceAll(s, "$mail->Password", strings.Repeat(" ", 256)+"$mail->Unrelated")
+			if hits, err := engine.Match([]byte(missing)); err != nil || len(hits) != 0 {
+				t.Errorf("example %d incomplete, got %d results, error %v", i+1, len(hits), err)
+			}
+		}
+		return
+	}
+	t.Fatal("missing mailer rule")
+}

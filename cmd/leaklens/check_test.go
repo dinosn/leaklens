@@ -67,7 +67,7 @@ func TestCheckCli(t *testing.T) {
 			require.NoError(t, json.Unmarshal([]byte(out), &r))
 			require.Len(t, r.Runs, 1)
 			run := r.Runs[0]
-			require.Equal(t, "0.3.0", run.Tool.Driver.Version)
+			require.Equal(t, "0.3.1", run.Tool.Driver.Version)
 			require.Len(t, run.Tool.Driver.Rules, 1)
 			require.Len(t, run.Results, 2)
 			require.Equal(t, "note", run.Results[0].Level)

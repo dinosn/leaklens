@@ -7,9 +7,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
+	"github.com/dinosn/leaklens/pkg/matcher"
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,7 +36,7 @@ func TestCheckForUpdates_Outdated(t *testing.T) {
 	assert.Equal(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", status.CurrentRevision)
 	assert.Equal(t, "bbbbbbbbbbbb", status.Latest)
 	assert.Equal(t, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", status.LatestRevision)
-	assert.Equal(t, "main", status.InstallRef)
+	assert.Equal(t, "main", status.Channel)
 }
 
 func TestCheckForUpdates_Latest(t *testing.T) {
@@ -133,30 +136,22 @@ func TestClassifyUpdateStatus_PseudoVersionAgainstMain(t *testing.T) {
 }
 
 func TestPrintUpdateStatus_Outdated(t *testing.T) {
-	oldInstallCommand := updateInstallCommand
-	updateInstallCommand = func() string {
-		return updateInstallCommandForBuild(false)
-	}
-	defer func() {
-		updateInstallCommand = oldInstallCommand
-	}()
-
 	cmd := &cobra.Command{}
 	var errOut bytes.Buffer
 	cmd.SetErr(&errOut)
 
-	printUpdateStatus(cmd, updateStatus{
+	printUpdateStatusTo(cmd.ErrOrStderr(), updateStatus{
 		State:           updateStateOutdated,
 		Current:         "v0.1.0",
 		CurrentRevision: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 		Latest:          "bbbbbbbbbbbb",
 		LatestURL:       "https://example.test/main",
-		InstallRef:      "main",
-	}, false)
+		Channel:         "main",
+	}, true)
 
 	output := errOut.String()
 	assert.Contains(t, output, "LeakLens main update available: v0.1.0 (aaaaaaaaaaaa) -> bbbbbbbbbbbb")
-	assert.Contains(t, output, "GOPROXY=direct go install github.com/dinosn/leaklens/cmd/leaklens@main")
+	assert.Contains(t, output, "leaklens upgrade --channel main")
 }
 
 func TestUpdateCurrentLabelFormatsPseudoVersionAsMainRef(t *testing.T) {
@@ -170,15 +165,22 @@ func TestUpdateCurrentLabelFormatsPseudoVersionAsMainRef(t *testing.T) {
 	}))
 }
 
-func TestUpdateInstallCommandForBuild_Vectorscan(t *testing.T) {
-	assert.Equal(t,
-		"GOPROXY=direct CGO_ENABLED=1 go install -tags vectorscan github.com/dinosn/leaklens/cmd/leaklens@main",
-		updateInstallCommandForBuild(true),
-	)
-	assert.Equal(t,
-		"GOPROXY=direct go install github.com/dinosn/leaklens/cmd/leaklens@main",
-		updateInstallCommandForBuild(false),
-	)
+func TestUpdateInstallCommandForBuild(t *testing.T) {
+	const hash = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+	for _, vectorscan := range []bool{false, true} {
+		spec := updateInstallSpecForBuild(vectorscan, hash)
+		assert.Equal(t, updatePackage+"@"+hash, spec.Args[len(spec.Args)-1])
+		assert.Contains(t, spec.Env, "GOPROXY=direct")
+		assert.Contains(t, spec.Env, "GOARCH="+runtime.GOARCH)
+		assert.Contains(t, spec.Env, "GOOS="+runtime.GOOS)
+		if vectorscan {
+			assert.Contains(t, spec.Env, "CGO_ENABLED=1")
+			assert.Contains(t, spec.String(), "-tags vectorscan")
+		} else {
+			assert.Contains(t, spec.Env, "CGO_ENABLED=0")
+			assert.NotContains(t, spec.String(), "-tags")
+		}
+	}
 }
 
 func TestRunUpdateInstall_OutdatedRunsInstallCommand(t *testing.T) {
@@ -205,9 +207,11 @@ func TestRunUpdateInstall_OutdatedRunsInstallCommand(t *testing.T) {
 	cmd.SetOut(&out)
 
 	require.NoError(t, runUpdate(cmd, nil))
-	expectedSpec := currentUpdateInstallSpec()
-	assert.Equal(t, expectedSpec, gotSpec)
-	assert.Contains(t, out.String(), "Running: "+expectedSpec.String())
+	expectedSpec := updateInstallSpecForBuild(matcher.VectorscanAvailable(), "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+	assert.Equal(t, expectedSpec.Args, gotSpec.Args)
+	assert.Equal(t, expectedSpec.Env, gotSpec.Env)
+	assert.True(t, filepath.IsAbs(gotSpec.Target))
+	assert.Contains(t, out.String(), expectedSpec.String())
 	assert.Contains(t, out.String(), "LeakLens update installed.")
 }
 
@@ -242,9 +246,11 @@ func TestRunUpdateInstall_TaggedVersionRunsInstallCommand(t *testing.T) {
 	cmd.SetOut(&out)
 
 	require.NoError(t, runUpdate(cmd, nil))
-	expectedSpec := currentUpdateInstallSpec()
-	assert.Equal(t, expectedSpec, gotSpec)
-	assert.Contains(t, out.String(), "Running: "+expectedSpec.String())
+	expectedSpec := updateInstallSpecForBuild(matcher.VectorscanAvailable(), "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+	assert.Equal(t, expectedSpec.Args, gotSpec.Args)
+	assert.Equal(t, expectedSpec.Env, gotSpec.Env)
+	assert.True(t, filepath.IsAbs(gotSpec.Target))
+	assert.Contains(t, out.String(), expectedSpec.String())
 	assert.Contains(t, out.String(), "LeakLens main update available: v0.2.0 (aaaaaaaaaaaa) -> bbbbbbbbbbbb")
 	assert.Contains(t, out.String(), "LeakLens update installed.")
 }
@@ -274,7 +280,7 @@ func TestRunUpdateInstall_LatestSkipsInstallCommand(t *testing.T) {
 
 	require.NoError(t, runUpdate(cmd, nil))
 	assert.False(t, ranInstall)
-	assert.Contains(t, out.String(), "already on latest main")
+	assert.Contains(t, out.String(), "on latest main")
 }
 
 func TestRunUpdate_UnknownWhenMainUnavailable(t *testing.T) {
@@ -313,7 +319,7 @@ func TestRunUpdateInstall_UnknownReturnsError(t *testing.T) {
 	assert.Contains(t, err.Error(), "latest main status is unknown")
 }
 
-func TestNotifyUpdateStatus_PrintsLatestStatusOnStartup(t *testing.T) {
+func TestNotifyUpdateStatus_QuietUnlessOutdatedOrVerbose(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"sha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}`))
 	}))
@@ -329,6 +335,9 @@ func TestNotifyUpdateStatus_PrintsLatestStatusOnStartup(t *testing.T) {
 	cmd := &cobra.Command{Use: "scan"}
 	cmd.SetErr(&errOut)
 
+	notifyUpdateStatus(cmd, nil)
+	assert.Empty(t, errOut.String())
+	verbose = true
 	notifyUpdateStatus(cmd, nil)
 	assert.Contains(t, errOut.String(), "LeakLens is on latest main: aaaaaaaaaaaa")
 }
@@ -375,6 +384,8 @@ func TestShouldSkipUpdateCheck(t *testing.T) {
 	assert.False(t, shouldSkipUpdateCheck(cmd))
 
 	assert.True(t, shouldSkipUpdateCheck(updateCmd))
+	assert.True(t, shouldSkipUpdateCheck(upgradeCmd))
+	assert.True(t, shouldSkipUpdateCheck(newCheckCmd()))
 	assert.True(t, shouldSkipUpdateCheck(versionCmd))
 }
 
@@ -384,7 +395,7 @@ func TestShouldPrintStartupUpdateStatus(t *testing.T) {
 
 	verbose = false
 	assert.False(t, shouldPrintStartupUpdateStatus(updateStatus{State: updateStateUnknown}))
-	assert.True(t, shouldPrintStartupUpdateStatus(updateStatus{State: updateStateLatest}))
+	assert.False(t, shouldPrintStartupUpdateStatus(updateStatus{State: updateStateLatest}))
 	assert.True(t, shouldPrintStartupUpdateStatus(updateStatus{State: updateStateOutdated}))
 
 	verbose = true
@@ -405,7 +416,12 @@ func setUpdateGlobalsForTest(t *testing.T) func() {
 	oldURL := updateCheckURL
 	oldTimeout := updateCheckTimeout
 	oldManualTimeout := manualUpdateCheckTimeout
-	oldInstallCommand := updateInstallCommand
+	oldStamp, oldChannel := updateStampPath, updateChannel
+	stamp := filepath.Join(t.TempDir(), "checked")
+	updateStampPath = func() string { return stamp }
+	updateChannel = "main"
+	oldDryRun, oldRollback, oldJSON := updateDryRun, updateRollback, updateJSON
+	updateDryRun, updateRollback, updateJSON = false, false, false
 	oldInstallRunner := updateInstallRunner
 	oldInstall := updateInstall
 	oldEnv, hadEnv := os.LookupEnv("LEAKLENS_NO_UPDATE_CHECK")
@@ -424,7 +440,8 @@ func setUpdateGlobalsForTest(t *testing.T) func() {
 		updateCheckURL = oldURL
 		updateCheckTimeout = oldTimeout
 		manualUpdateCheckTimeout = oldManualTimeout
-		updateInstallCommand = oldInstallCommand
+		updateStampPath, updateChannel = oldStamp, oldChannel
+		updateDryRun, updateRollback, updateJSON = oldDryRun, oldRollback, oldJSON
 		updateInstallRunner = oldInstallRunner
 		updateInstall = oldInstall
 		if hadEnv {

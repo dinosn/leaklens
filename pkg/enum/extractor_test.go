@@ -13,6 +13,15 @@ import (
 
 const testSecret = "AKIATESTKEY1234567890"
 
+// Exercise both SQLite extensions with the same tracked database. Local
+// *.db files are ignored and are absent from a clean checkout.
+func extractionFixturePath(name string) string {
+	if name == "test.db" {
+		name = "test.sqlite"
+	}
+	return filepath.Join("../../testdata/extraction", name)
+}
+
 // TestExtractText_AllFormats is a table-driven test for all supported formats.
 func TestExtractText_AllFormats(t *testing.T) {
 	tests := []struct {
@@ -61,7 +70,7 @@ func TestExtractText_AllFormats(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Read test file
-			testPath := filepath.Join("../../testdata/extraction", tt.filename)
+			testPath := extractionFixturePath(tt.filename)
 			content, err := os.ReadFile(testPath)
 			if err != nil {
 				t.Fatalf("failed to read test file %s: %v", testPath, err)
@@ -339,7 +348,7 @@ func TestExtractText_SQLite(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			testPath := filepath.Join("../../testdata/extraction", tt.filename)
+			testPath := extractionFixturePath(tt.filename)
 			content, err := os.ReadFile(testPath)
 			if err != nil {
 				t.Fatalf("failed to read test file: %v", err)
