@@ -1,0 +1,7 @@
+representation,positives,leaklens_exact,vectorscan_exact,betterleaks_depth_0_exact,betterleaks_depth_5_exact,leaklens_any_positive,negatives,leaklens_any_negative,betterleaks_depth_0_any_negative,betterleaks_depth_5_any_negative
+clear,504,504,504,504,504,504,181,31,0,1
+base64,504,0,0,0,504,2,181,0,0,1
+hex,504,0,0,0,504,0,181,0,0,1
+percent,504,0,0,0,504,0,181,0,0,1
+unicode,504,0,0,0,504,0,181,0,0,1
+double,504,0,0,0,504,0,181,0,0,1

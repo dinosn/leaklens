@@ -1,0 +1,293 @@
+case_group,alphabet,characters,cases,leaklens_exact,leaklens_primary_exact,vectorscan_exact,betterleaks_exact,leaklens_any,betterleaks_any,jsintel_optional_hint,leaklens_reported_ids,betterleaks_reported_ids
+JS apiKey literal,hex,16,8,0,0,0,0,0,0,8,,
+JS apiKey literal,hex,24,8,0,0,0,3,0,3,8,,generic-api-key
+JS apiKey literal,hex,32,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,hex,40,8,8,8,8,7,8,7,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,hex,48,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,hex,64,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,alnum,16,8,0,0,0,7,0,7,8,,generic-api-key
+JS apiKey literal,alnum,24,8,0,0,0,8,0,8,8,,generic-api-key
+JS apiKey literal,alnum,32,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,alnum,40,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,alnum,48,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,alnum,64,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,url,16,8,0,0,0,7,0,7,8,,generic-api-key
+JS apiKey literal,url,24,8,0,0,0,8,0,8,8,,generic-api-key
+JS apiKey literal,url,32,8,7,7,7,8,7,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,url,40,8,7,7,7,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,url,48,8,8,8,8,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS apiKey literal,url,64,8,6,6,6,8,8,8,8,np.azure.6 | np.generic.2,generic-api-key
+JS clientSecret literal,hex,16,8,6,0,6,0,6,0,8,leaklens.js.client-secret.1,
+JS clientSecret literal,hex,24,8,8,8,8,3,8,3,8,leaklens.js.client-secret.1 | np.google.3,generic-api-key
+JS clientSecret literal,hex,32,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,hex,40,8,8,8,8,7,8,7,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,hex,48,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,hex,64,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,alnum,16,8,7,0,7,7,7,7,8,leaklens.js.client-secret.1,generic-api-key
+JS clientSecret literal,alnum,24,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.google.3,generic-api-key
+JS clientSecret literal,alnum,32,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,alnum,40,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,alnum,48,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,alnum,64,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,url,16,8,8,0,8,7,8,7,8,leaklens.js.client-secret.1,generic-api-key
+JS clientSecret literal,url,24,8,8,8,8,8,8,8,8,leaklens.js.client-secret.1 | np.google.3,generic-api-key
+JS clientSecret literal,url,32,8,7,4,7,8,7,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,url,40,8,7,2,7,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,url,48,8,8,5,8,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS clientSecret literal,url,64,8,7,1,7,8,8,8,8,leaklens.js.client-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,hex,16,8,6,6,6,0,6,0,8,leaklens.js.api-secret.1,
+JS apiSecret literal,hex,24,8,8,8,8,3,8,3,8,leaklens.js.api-secret.1,generic-api-key
+JS apiSecret literal,hex,32,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,hex,40,8,8,8,8,7,8,7,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,hex,48,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,hex,64,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,alnum,16,8,7,7,7,7,7,7,8,leaklens.js.api-secret.1,generic-api-key
+JS apiSecret literal,alnum,24,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1,generic-api-key
+JS apiSecret literal,alnum,32,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,alnum,40,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,alnum,48,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,alnum,64,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,url,16,8,8,8,8,7,8,7,8,leaklens.js.api-secret.1,generic-api-key
+JS apiSecret literal,url,24,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1,generic-api-key
+JS apiSecret literal,url,32,8,7,7,7,8,7,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,url,40,8,7,7,7,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,url,48,8,8,8,8,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS apiSecret literal,url,64,8,7,7,7,8,8,8,8,leaklens.js.api-secret.1 | np.generic.1,generic-api-key
+JS password literal,hex,16,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,hex,24,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,hex,32,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,hex,40,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,hex,48,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,hex,64,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,16,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,24,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,32,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,40,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,48,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,alnum,64,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,16,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,24,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,32,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,40,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,48,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+JS password literal,url,64,8,8,8,8,8,8,8,8,np.generic.5,generic-password
+Dotenv API_KEY,hex,16,8,0,0,0,0,0,0,0,,
+Dotenv API_KEY,hex,24,8,0,0,0,3,0,3,0,,generic-api-key
+Dotenv API_KEY,hex,32,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,hex,40,8,8,8,8,7,8,7,0,np.generic.2,generic-api-key
+Dotenv API_KEY,hex,48,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,hex,64,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+Dotenv API_KEY,alnum,24,8,0,0,0,8,0,8,0,,generic-api-key
+Dotenv API_KEY,alnum,32,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,alnum,40,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,alnum,48,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,alnum,64,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+Dotenv API_KEY,url,24,8,0,0,0,8,0,8,0,,generic-api-key
+Dotenv API_KEY,url,32,8,7,7,7,8,7,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,url,40,8,7,7,7,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,url,48,8,8,8,8,8,8,8,0,np.generic.2,generic-api-key
+Dotenv API_KEY,url,64,8,6,6,6,8,8,8,0,np.generic.2,generic-api-key
+Dotenv DATABASE_PASSWORD,hex,16,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,hex,24,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,hex,32,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,hex,40,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,hex,48,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,hex,64,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,16,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,24,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,32,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,40,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,48,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,alnum,64,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,16,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,24,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,32,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,40,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,48,8,0,0,0,8,0,8,0,,generic-password
+Dotenv DATABASE_PASSWORD,url,64,8,0,0,0,8,0,8,0,,generic-password
+React password literal,hex,16,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,hex,24,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,hex,32,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,hex,40,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,hex,48,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,hex,64,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,16,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,24,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,32,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,40,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,48,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,alnum,64,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,16,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,24,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,32,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,40,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,48,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+React password literal,url,64,8,8,8,8,8,8,8,8,np.generic.5 | np.reactapp.2,generic-password
+JSON apiKey field,hex,16,8,0,0,0,0,0,0,0,,
+JSON apiKey field,hex,24,8,0,0,0,3,0,3,0,,generic-api-key
+JSON apiKey field,hex,32,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,hex,40,8,8,8,8,7,8,7,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,hex,48,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,hex,64,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON apiKey field,alnum,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON apiKey field,alnum,32,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,alnum,40,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,alnum,48,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,alnum,64,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON apiKey field,url,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON apiKey field,url,32,8,7,7,7,8,7,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,url,40,8,7,7,7,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,url,48,8,8,8,8,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON apiKey field,url,64,8,6,6,6,8,8,8,0,np.azure.6 | np.generic.2,generic-api-key
+JSON name/value pair,hex,16,8,0,0,0,0,0,0,0,,
+JSON name/value pair,hex,24,8,0,0,0,3,0,3,0,,generic-api-key
+JSON name/value pair,hex,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,hex,40,8,0,0,0,7,0,7,0,,generic-api-key
+JSON name/value pair,hex,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,hex,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON name/value pair,alnum,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,alnum,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,alnum,40,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,alnum,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,alnum,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON name/value pair,url,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,url,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,url,40,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,url,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON name/value pair,url,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,hex,16,8,0,0,0,0,0,0,0,,
+JSON nested value,hex,24,8,0,0,0,3,0,3,0,,generic-api-key
+JSON nested value,hex,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,hex,40,8,0,0,0,7,0,7,0,,generic-api-key
+JSON nested value,hex,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,hex,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON nested value,alnum,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,alnum,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,alnum,40,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,alnum,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,alnum,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+JSON nested value,url,24,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,url,32,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,url,40,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,url,48,8,0,0,0,8,0,8,0,,generic-api-key
+JSON nested value,url,64,8,0,0,0,8,0,8,0,,generic-api-key
+JSON password record,hex,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,hex,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,hex,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,hex,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,hex,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,hex,64,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,alnum,64,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password record,url,64,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,hex,64,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,alnum,64,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,16,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,24,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,32,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,40,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,48,8,0,0,0,8,0,8,0,,generic-password
+JSON password with metadata,url,64,8,0,0,0,8,0,8,0,,generic-password
+XML apiKey element,hex,16,8,0,0,0,0,0,0,0,,
+XML apiKey element,hex,24,8,0,0,0,3,0,3,0,,generic-api-key
+XML apiKey element,hex,32,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,hex,40,8,0,0,0,7,0,7,0,,generic-api-key
+XML apiKey element,hex,48,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,hex,64,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+XML apiKey element,alnum,24,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,alnum,32,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,alnum,40,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,alnum,48,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,alnum,64,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+XML apiKey element,url,24,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,url,32,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,url,40,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,url,48,8,0,0,0,8,0,8,0,,generic-api-key
+XML apiKey element,url,64,8,0,0,0,8,0,8,0,,generic-api-key
+XML password element,hex,16,8,0,0,0,8,0,8,0,,generic-password
+XML password element,hex,24,8,0,0,0,8,0,8,0,,generic-password
+XML password element,hex,32,8,0,0,0,8,0,8,0,,generic-password
+XML password element,hex,40,8,0,0,0,8,0,8,0,,generic-password
+XML password element,hex,48,8,0,0,0,8,0,8,0,,generic-password
+XML password element,hex,64,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,16,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,24,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,32,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,40,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,48,8,0,0,0,8,0,8,0,,generic-password
+XML password element,alnum,64,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,16,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,24,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,32,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,40,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,48,8,0,0,0,8,0,8,0,,generic-password
+XML password element,url,64,8,0,0,0,8,0,8,0,,generic-password
+HTTP API key header,hex,16,8,0,0,0,0,0,0,0,,
+HTTP API key header,hex,24,8,8,8,8,3,8,3,0,np.twitter.1,generic-api-key
+HTTP API key header,hex,32,8,0,0,0,8,0,8,0,,generic-api-key
+HTTP API key header,hex,40,8,8,8,8,7,8,7,0,np.twitter.2,generic-api-key
+HTTP API key header,hex,48,8,8,8,8,8,8,8,0,np.twitter.2,generic-api-key
+HTTP API key header,hex,64,8,0,0,0,8,0,8,0,,generic-api-key
+HTTP API key header,alnum,16,8,0,0,0,7,0,7,0,,generic-api-key
+HTTP API key header,alnum,24,8,8,8,8,8,8,8,0,np.twitter.1,generic-api-key
+HTTP API key header,alnum,32,8,0,0,0,8,0,8,0,,generic-api-key
+HTTP API key header,alnum,40,8,8,8,8,8,8,8,0,np.twitter.2,generic-api-key
+HTTP API key header,alnum,48,8,8,8,8,8,8,8,0,np.twitter.2,generic-api-key
+HTTP API key header,alnum,64,8,0,0,0,8,0,8,0,,generic-api-key
+HTTP API key header,url,16,8,0,0,0,7,0,7,0,,generic-api-key
+HTTP API key header,url,24,8,4,4,4,8,5,8,0,np.twitter.1,generic-api-key
+HTTP API key header,url,32,8,0,0,0,8,1,8,0,np.twitter.1,generic-api-key
+HTTP API key header,url,40,8,2,2,2,8,2,8,0,np.twitter.2,generic-api-key
+HTTP API key header,url,48,8,5,5,5,8,6,8,0,np.twitter.1 | np.twitter.2,generic-api-key
+HTTP API key header,url,64,8,0,0,0,8,0,8,0,,generic-api-key
+JS URL query,hex,16,8,6,6,6,0,6,0,0,leaklens.http.query-secret.1,
+JS URL query,hex,24,8,8,8,8,3,8,3,0,leaklens.http.query-secret.1,generic-api-key
+JS URL query,hex,32,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,hex,40,8,8,8,8,7,8,7,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,hex,48,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,hex,64,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,alnum,16,8,7,7,7,7,7,7,0,leaklens.http.query-secret.1,generic-api-key
+JS URL query,alnum,24,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1,generic-api-key
+JS URL query,alnum,32,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,alnum,40,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,alnum,48,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,alnum,64,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,url,16,8,8,8,8,7,8,7,0,leaklens.http.query-secret.1,generic-api-key
+JS URL query,url,24,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1,generic-api-key
+JS URL query,url,32,8,7,7,7,8,7,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,url,40,8,7,7,7,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,url,48,8,8,8,8,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+JS URL query,url,64,8,7,7,7,8,8,8,0,leaklens.http.query-secret.1 | np.generic.2,generic-api-key
+i18n,benign,,8,,,,,0,8,0,,generic-password
+schema,benign,,8,,,,,5,8,0,np.generic.5,generic-password
+placeholder,benign,,8,,,,,0,0,0,,
+references,benign,,8,,,,,0,0,0,,

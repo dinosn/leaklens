@@ -1,0 +1,89 @@
+owner_id,owner_name,list,one_based_index,fixture_source,diagnostic_step,selected_named_capture,portable_reported_ids,vectorscan_reported_ids
+kingfisher.ai21studio.1,AI21 Studio API Key,examples,1,pkg/rule/rules/ai21.yml#L29,requirements,token,,
+kingfisher.ai21studio.1,AI21 Studio API Key,examples,2,pkg/rule/rules/ai21.yml#L30,requirements,token,,
+kingfisher.ai21studio.1,AI21 Studio API Key,examples,3,pkg/rule/rules/ai21.yml#L31,requirements,token,,
+kingfisher.airtable.2,Airtable OAuth Token,examples,1,pkg/rule/rules/airtable.yml#L37,no regex hit,,,
+kingfisher.anypoint.1,Anypoint API Key,examples,1,pkg/rule/rules/anypoint.yml#L30,entropy,token,,
+kingfisher.asana.1,Asana Client ID,examples,1,pkg/rule/rules/asana.yml#L19,entropy,token,,
+kingfisher.asana.1,Asana Client ID,examples,2,pkg/rule/rules/asana.yml#L20,entropy,token,,
+kingfisher.azure.devops.1,Azure DevOps Organization,examples,1,pkg/rule/rules/azuredevops.yml#L15,entropy,azure_devops_org,,
+kingfisher.beamer.1,Beamer API token,examples,1,pkg/rule/rules/beamer.yml#L20,requirements,token,,
+kingfisher.beamer.1,Beamer API token,examples,2,pkg/rule/rules/beamer.yml#L21,requirements,token,,
+kingfisher.ciscomeraki.1,Cisco Meraki API Key,examples,2,pkg/rule/rules/ciscomeraki.yml#L18,entropy,token,,
+kingfisher.clojars.1,Clojars Username,examples,1,pkg/rule/rules/clojars.yml#L22,requirements,token,,
+kingfisher.cloudflare.2,Cloudflare CA Key,examples,1,pkg/rule/rules/cloudflare.yml#L60,entropy,token,,
+kingfisher.cloudflare.2,Cloudflare CA Key,examples,2,pkg/rule/rules/cloudflare.yml#L61,entropy,token,,
+kingfisher.cloudsight.1,CloudSight API Key,examples,1,pkg/rule/rules/cloudsight.yml#L21,entropy,token,,
+kingfisher.contentful.1,Contentful Delivery API Token,examples,2,pkg/rule/rules/contentful.yml#L24,no regex hit,,,
+kingfisher.contentful.2,Contentful Personal Access Token,examples,4,pkg/rule/rules/contentful.yml#L44,no regex hit,,,
+kingfisher.credentials.1,Credentials in a URL,examples,1,pkg/rule/rules/credentials.yml#L25,entropy,username,kingfisher.uri.1,kingfisher.uri.1
+kingfisher.curl.2,Curl Header Authentication,examples,1,pkg/rule/rules/curl.yml#L22,no regex hit,,np.http.1,np.http.1
+kingfisher.discord.3,Discord Bot ID,examples,1,pkg/rule/rules/discord.yml#L75,entropy,,,
+kingfisher.discord.3,Discord Bot ID,examples,2,pkg/rule/rules/discord.yml#L76,entropy,,,
+kingfisher.filezilla.2,FileZilla stored password (Pass plaintext),examples,1,pkg/rule/rules/filezilla.yml#L34,requirements,,,
+kingfisher.freshbooks.1,FreshBooks Access Token,examples,2,pkg/rule/rules/freshbooks.yml#L20,entropy,,,
+kingfisher.gocardless.1,GoCardless API Token,examples,2,pkg/rule/rules/gocardless.yml#L25,requirements,,,
+kingfisher.imagekit.1,ImageKit Private API Key,examples,1,pkg/rule/rules/imagekit.yml#L21,requirements,,,
+kingfisher.infracost.1,Infracost API Token,examples,1,pkg/rule/rules/infracost.yml#L16,entropy,,np.generic.2,np.generic.2
+kingfisher.ipstack.1,IpStack API Key,examples,2,pkg/rule/rules/ipstack.yml#L22,entropy,,,
+kingfisher.jdbc.1,JDBC connection string with embedded credentials,examples,1,pkg/rule/rules/jdbc.yml#L25,requirements,,,
+kingfisher.jdbc.1,JDBC connection string with embedded credentials,examples,3,pkg/rule/rules/jdbc.yml#L27,requirements,,,
+kingfisher.jdbc.1,JDBC connection string with embedded credentials,examples,4,pkg/rule/rules/jdbc.yml#L28,requirements,,,
+kingfisher.jira.1,Jira Domain,examples,1,pkg/rule/rules/jira.yml#L17,requirements,,,
+kingfisher.jira.1,Jira Domain,examples,2,pkg/rule/rules/jira.yml#L18,entropy,,,
+kingfisher.lob.1,Lob API Key,examples,2,pkg/rule/rules/lob.yml#L19,entropy,,,
+kingfisher.lob.2,Lob Publishable API Key,examples,1,pkg/rule/rules/lob.yml#L52,requirements,,,
+kingfisher.messagebird.1,MessageBird API Token,examples,1,pkg/rule/rules/messagebird.yml#L19,requirements,,,
+kingfisher.mongodb.1,MongoDB API Private Key,examples,1,pkg/rule/rules/mongodb.yml#L33,requirements,,,
+kingfisher.mongodb.2,MongoDB API PUBLIC Key,examples,1,pkg/rule/rules/mongodb.yml#L74,entropy,,,
+kingfisher.mysql.1,MySQL URI with Credentials,examples,2,pkg/rule/rules/mysql.yml#L44,requirements,,,
+kingfisher.openweather.1,OpenWeather Map API Key,examples,3,pkg/rule/rules/openweathermap.yml#L23,entropy,,np.azure.6 | np.generic.2,np.azure.6 | np.generic.2
+kingfisher.openweather.1,OpenWeather Map API Key,examples,4,pkg/rule/rules/openweathermap.yml#L24,entropy,,,
+kingfisher.plaid.3,Plaid Secret (Sandbox),examples,1,pkg/rule/rules/plaid.yml#L110,overlap,,kingfisher.plaid.2,kingfisher.plaid.2
+kingfisher.planetscale.2,PlanetScale Username,examples,1,pkg/rule/rules/planetscale.yml#L54,requirements,,,
+kingfisher.planetscale.2,PlanetScale Username,examples,2,pkg/rule/rules/planetscale.yml#L55,entropy,,,
+kingfisher.prefect.1,Prefect API Token,examples,2,pkg/rule/rules/prefect.yml#L17,entropy,,,
+kingfisher.privkey.1,Contains encrypted RSA private key,examples,1,pkg/rule/rules/privkey.yml#L30,entropy,,,
+kingfisher.rabbitmq.1,RabbitMQ Credential,examples,1,pkg/rule/rules/rabbitmq.yml#L23,entropy,,,
+kingfisher.rabbitmq.1,RabbitMQ Credential,examples,2,pkg/rule/rules/rabbitmq.yml#L24,entropy,,,
+kingfisher.recaptcha.1,reCAPTCHA API Key,examples,1,pkg/rule/rules/recaptcha.yml#L17,entropy,,np.generic.2,np.generic.2
+kingfisher.recaptcha.1,reCAPTCHA API Key,examples,2,pkg/rule/rules/recaptcha.yml#L18,entropy,,,
+kingfisher.recaptcha.1,reCAPTCHA API Key,examples,3,pkg/rule/rules/recaptcha.yml#L19,entropy,,,
+kingfisher.runway.1,Runway API Key,examples,1,pkg/rule/rules/runway.yml#L17,entropy,,,
+kingfisher.runway.1,Runway API Key,examples,2,pkg/rule/rules/runway.yml#L18,entropy,,,
+kingfisher.runway.1,Runway API Key,examples,3,pkg/rule/rules/runway.yml#L19,entropy,,,
+kingfisher.runway.1,Runway API Key,examples,4,pkg/rule/rules/runway.yml#L20,entropy,,,
+kingfisher.scalingo.1,Scalingo API Token,examples,1,pkg/rule/rules/scalingo.yml#L16,requirements,,,
+kingfisher.scraperapi.1,ScraperAPI Key,examples,2,pkg/rule/rules/scraperapi.yml#L19,requirements,,,
+kingfisher.sendbird.2,Sendbird API Token,examples,1,pkg/rule/rules/sendbird.yml#L41,entropy,,,
+kingfisher.sentry.1,Sentry Access Token,examples,1,pkg/rule/rules/sentry.yml#L21,entropy,,,
+kingfisher.sentry.3,Sentry User Token,examples,1,pkg/rule/rules/sentry.yml#L98,entropy,,,
+kingfisher.shippo.1,Shippo API Token,examples,2,pkg/rule/rules/shippo.yml#L17,requirements,,,
+kingfisher.supabase.2,Supabase Project API Key,examples,2,pkg/rule/rules/supabase.yml#L62,requirements,,,
+kingfisher.uri.1,URI with Username and Secret,examples,1,pkg/rule/rules/uri.yml#L31,entropy,,,
+kingfisher.vercel.1,Vercel API Token,examples,1,pkg/rule/rules/vercel.yml#L40,requirements,,,
+kingfisher.vercel.1,Vercel API Token,examples,2,pkg/rule/rules/vercel.yml#L41,requirements,,,
+kingfisher.vercel.1,Vercel API Token,examples,4,pkg/rule/rules/vercel.yml#L43,requirements,,,
+np.amplitude.1,Amplitude API Key,examples,2,pkg/rule/rules/amplitude.yml#L21,no regex hit,,,
+np.azure.6,Azure Cognitive Services Host,negative_examples,1,pkg/rule/rules/azure.yml#L259,negative matched,host,np.azure.6,np.azure.6
+np.azure.6,Azure Cognitive Services Host,negative_examples,2,pkg/rule/rules/azure.yml#L260,negative matched,host,np.azure.6,np.azure.6
+np.branchio.1,Branch.io Live Key,negative_examples,2,pkg/rule/rules/branchio.yml#L18,negative matched,key,np.branchio.1,np.branchio.1
+np.branchio.2,Branch.io Test Key,negative_examples,2,pkg/rule/rules/branchio.yml#L46,negative matched,key,np.branchio.2,np.branchio.2
+np.browserstack.1,BrowserStack Access Key,negative_examples,3,pkg/rule/rules/browserstack.yml#L26,negative matched,access_key,np.browserstack.1,np.browserstack.1
+np.cypress.1,Cypress Record Key,examples,3,pkg/rule/rules/cypress.yml#L23,no regex hit,,,
+np.cypress.1,Cypress Record Key,negative_examples,3,pkg/rule/rules/cypress.yml#L28,negative matched,key,np.cypress.1,np.cypress.1
+np.grafana.1,Grafana API Token,negative_examples,1,pkg/rule/rules/grafana.yml#L31,negative matched,token,np.grafana.1,np.grafana.1
+np.grafana.1,Grafana API Token,negative_examples,2,pkg/rule/rules/grafana.yml#L32,negative matched,token,np.grafana.1,np.grafana.1
+np.grafana.2,Grafana Cloud API Token,negative_examples,1,pkg/rule/rules/grafana.yml#L62,negative matched,token,np.grafana.2,np.grafana.2
+np.grafana.3,Grafana Service Account Token,negative_examples,2,pkg/rule/rules/grafana.yml#L100,negative matched,token,np.grafana.3,np.grafana.3
+np.helpscout.1,Help Scout OAuth Client Secret,negative_examples,3,pkg/rule/rules/helpscout.yml#L30,negative matched,secret,np.generic.1 | np.helpscout.1,np.generic.1 | np.helpscout.1
+np.keenio.1,Keen.io API Key,negative_examples,3,pkg/rule/rules/keenio.yml#L30,negative matched,key,np.keenio.1,np.keenio.1
+np.openai.1,OpenAI API Key,negative_examples,1,pkg/rule/rules/openai.yml#L33,negative matched,key,np.http.2 | np.openai.1,np.http.2 | np.openai.1
+np.openai.1,OpenAI API Key,negative_examples,3,pkg/rule/rules/openai.yml#L35,negative matched,key,np.generic.2 | np.openai.1,np.generic.2 | np.openai.1
+np.redis.1,Redis URI Connection String,examples,1,pkg/rule/rules/redis.yml#L37,entropy,username,,
+np.redis.1,Redis URI Connection String,examples,2,pkg/rule/rules/redis.yml#L38,entropy,username,,
+np.redis.1,Redis URI Connection String,examples,3,pkg/rule/rules/redis.yml#L39,entropy,username,,
+np.redis.1,Redis URI Connection String,examples,4,pkg/rule/rules/redis.yml#L40,no regex hit,,,
+np.twitter.3,Twitter/X Bearer Token,examples,2,pkg/rule/rules/twitter.yml#L103,no regex hit,,,
+np.wakatime.2,WakaTime Prefixed API Key,negative_examples,2,pkg/rule/rules/wakatime.yml#L59,negative matched,key,np.wakatime.2,np.wakatime.2
+np.zendesk.1,Zendesk API Token,negative_examples,3,pkg/rule/rules/zendesk.yml#L30,negative matched,token,np.zendesk.1,np.zendesk.1

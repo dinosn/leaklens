@@ -1,0 +1,33 @@
+group,json_property,benign_text,leaklens_alert,betterleaks_alert,betterleaks_confidence
+i18n,password,Enter your password,0,1,low
+i18n,password,Forgot password?,0,1,low
+i18n,password,Password must contain eight characters,0,1,low
+i18n,password,Please choose a new password,0,1,low
+i18n,password,Passwort eingeben,0,1,low
+i18n,password,Mot de passe oublié,0,1,low
+i18n,password,Retype password,0,1,low
+i18n,password,Change your password,0,1,low
+schema,password,current-password,1,1,low
+schema,password,new-password,1,1,low
+schema,password,autocomplete-password,1,1,low
+schema,password,passwordHelpText,1,1,low
+schema,password,passwordValidationMessage,1,1,low
+schema,password,password.reset.title,0,1,low
+schema,password,settings.password.label,0,1,low
+schema,password,form.fields.password.placeholder,0,1,low
+placeholder,apiKey,YOUR_API_KEY_HERE,0,0,
+placeholder,apiKey,REPLACE_WITH_YOUR_KEY,0,0,
+placeholder,apiKey,YOUR_TOKEN_GOES_HERE,0,0,
+placeholder,apiKey,example_api_key_123456,0,0,
+placeholder,apiKey,$(API_KEY),0,0,
+placeholder,apiKey,{{ .Values.api_key }},0,0,
+placeholder,apiKey,__INSERT_API_KEY__,0,0,
+placeholder,apiKey,<your-api-key>,0,0,
+references,apiKey,process.env.API_KEY,0,0,
+references,apiKey,window.runtime.apiKey,0,0,
+references,apiKey,import.meta.env.VITE_API_KEY,0,0,
+references,apiKey,settings.credentials.apiKey,0,0,
+references,apiKey,config.application.api_key,0,0,
+references,apiKey,vault://service/api_key,0,0,
+references,apiKey,secret-manager://project/shared/api_key,0,0,
+references,apiKey,reference.application.apiKey,0,0,
