@@ -29,6 +29,14 @@ func CreateSchema(db *sql.DB) error {
 		return fmt.Errorf("creating matches table: %w", err)
 	}
 
+	// Keep the original v70 matches table readable by existing clients.
+	if _, err := db.Exec(`CREATE TABLE IF NOT EXISTS leaklens_detection (
+		match_id TEXT PRIMARY KEY REFERENCES matches(structural_id) ON DELETE CASCADE,
+		policy TEXT NOT NULL
+	)`); err != nil {
+		return fmt.Errorf("creating detection metadata table: %w", err)
+	}
+
 	if err := createFindingsTable(db); err != nil {
 		return fmt.Errorf("creating findings table: %w", err)
 	}

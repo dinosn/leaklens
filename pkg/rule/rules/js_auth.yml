@@ -1,6 +1,7 @@
 rules:
   - name: JavaScript Client Secret Literal
     id: leaklens.js.client-secret.1
+    secret_group: client_secret
     pattern: |-
       (?i)["']?\b(?P<secret_name>client[_-]?secret)\b["']?\s*(?::=|=>|=|:)\s*["'](?P<client_secret>[a-z0-9][a-z0-9._~+/\-]{10,254}[a-z0-9]={0,2})["']
 
@@ -50,6 +51,7 @@ rules:
 
   - name: Client-Side Basic Authentication Credential Flow
     id: leaklens.js.basic-auth-flow.1
+    role: flow
     pattern: |-
       (?i)(?:["']Authorization["']|(?:[a-z_$][\w$]*\s*\.\s*){0,4}Authorization)\s*(?::|=)\s*["']Basic\s+["']\s*\+\s*(?P<base64_encoder>(?:[a-z_$][\w$]*\s*\.\s*){0,6}(?:Base64\s*\.\s*encode|btoa))\s*\(\s*(?P<client_id_ref>(?:[a-z_$][\w$]*\s*\.\s*){0,6}client[_-]?id)\s*\+\s*["']:["']\s*\+\s*(?P<client_secret_ref>(?:[a-z_$][\w$]*\s*\.\s*){0,6}client[_-]?secret)\s*\)
 

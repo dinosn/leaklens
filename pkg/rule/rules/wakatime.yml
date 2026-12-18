@@ -43,6 +43,8 @@ rules:
 
 - name: WakaTime Prefixed API Key
   id: np.wakatime.2
+  pattern_requirements:
+    ignore_if_contains: ["xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]
 
   pattern: '(?i)\b(?P<key>waka_[a-z0-9]{36,})\b'
 

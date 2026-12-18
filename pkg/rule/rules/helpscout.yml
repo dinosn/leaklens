@@ -2,6 +2,8 @@ rules:
 
 - name: Help Scout OAuth Client Secret
   id: np.helpscout.1
+  pattern_requirements:
+    ignore_if_contains: ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]
 
   pattern: |
     (?xi)

@@ -5,12 +5,10 @@ package matcher
 import (
 	"context"
 	"fmt"
-	"os"
 	"runtime"
-	"strings"
 	"sync"
-	"time"
 
+	"github.com/dinosn/leaklens/internal/rulepattern"
 	"github.com/dinosn/leaklens/pkg/types"
 	"github.com/dlclark/regexp2"
 )
@@ -29,17 +27,14 @@ const parallelThreshold = 10000 // bytes
 // Unlike HyperscanMatcher which uses a two-stage pipeline (Hyperscan for location + Go regexp for captures),
 // PortableRegexpMatcher performs pattern matching and capture extraction in a single pass using regexp2.
 //
-// Thread Safety: PortableRegexpMatcher is NOT safe for concurrent use.
-// If you need to scan multiple files concurrently, create separate matcher instances per goroutine.
-// The regexCache and groupNameCache are read-only after initialization (safe for concurrent reads).
-// Calling Match() serially on the same instance is safe, but concurrent Match() calls on the same
-// instance may race due to the shared dedup state.
+// Per-call deduplication keeps concurrent scans independent.
 type PortableRegexpMatcher struct {
-	rules          []*types.Rule
-	regexCache     map[string]*regexp2.Regexp // read-only after init, safe for concurrent reads
-	groupNameCache map[string][]string        // read-only after init, safe for concurrent reads
-	dedup          *Deduplicator
-	contextLines   int
+	failOnRuleError bool
+	rules           []*types.Rule
+	regexCache      map[string]*regexp2.Regexp // read-only after init, safe for concurrent reads
+	groupNameCache  map[string][]string        // read-only after init, safe for concurrent reads
+	byLocation      bool
+	contextLines    int
 }
 
 // NewPortableRegexp creates a new portable regexp-based matcher (non-CGO).
@@ -55,33 +50,36 @@ func NewPortableRegexp(rules []*types.Rule, contextLines int) (*PortableRegexpMa
 		return nil, fmt.Errorf("no rules provided")
 	}
 
+	if err := rulepattern.CheckIDs(rules); err != nil {
+		return nil, err
+	}
+
 	m := &PortableRegexpMatcher{
 		rules:          rules,
 		regexCache:     make(map[string]*regexp2.Regexp),
 		groupNameCache: make(map[string][]string),
-		dedup:          NewContentDeduplicator(),
 		contextLines:   contextLines,
 	}
 
 	// Pre-compile all patterns to catch errors early
 	for _, rule := range rules {
-		// Try RE2 mode first (safer, no backtracking)
-		re, err := regexp2.Compile(rule.Pattern, regexp2.RE2|regexp2.Multiline)
+		re, err := rulepattern.Compile(rule)
 		if err != nil {
-			// Fallback to default Perl-compatible mode if RE2 fails (for advanced features like (?x))
-			re, err = regexp2.Compile(rule.Pattern, regexp2.None)
-			if err != nil {
-				return nil, fmt.Errorf("failed to compile pattern %q for rule %s: %w", rule.Pattern, rule.ID, err)
-			}
+			return nil, err
 		}
-		// Set timeout to prevent catastrophic backtracking
-		re.MatchTimeout = 5 * time.Second
 		m.regexCache[rule.Pattern] = re
 		// Cache group names for this pattern
 		m.groupNameCache[rule.Pattern] = re.GetGroupNames()
 	}
 
 	return m, nil
+}
+
+func (m *PortableRegexpMatcher) newDeduplicator() *Deduplicator {
+	if m.byLocation {
+		return NewDeduplicator()
+	}
+	return NewContentDeduplicator()
 }
 
 // Match scans content against all loaded rules.
@@ -106,7 +104,7 @@ func (m *PortableRegexpMatcher) matchSequential(content []byte, blobID types.Blo
 		estimatedMatches = 10
 	}
 	matches := make([]*types.Match, 0, estimatedMatches)
-	m.dedup.Reset()
+	dedup := m.newDeduplicator()
 	contentStr := string(content)
 
 	for _, rule := range m.rules {
@@ -118,10 +116,8 @@ func (m *PortableRegexpMatcher) matchSequential(content []byte, blobID types.Blo
 		// Find first match
 		match, err := re.FindStringMatch(contentStr)
 		if err != nil {
-			if strings.Contains(err.Error(), "match timeout") {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-			} else {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+			if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+				return nil, failure
 			}
 			continue
 		}
@@ -137,21 +133,19 @@ func (m *PortableRegexpMatcher) matchSequential(content []byte, blobID types.Blo
 
 			// Build match result
 			result := buildMatchResult(blobID, rule, start, end, groups, namedGroups, content, m.contextLines)
-			populateMatchPolicyMetadata(result, match, groupNames)
+			populateMatchPolicyMetadata(rule, result, match, groupNames)
 
 			// Deduplicate
-			if !shouldSuppressMatch(rule, result, content) && !m.dedup.IsDuplicate(result) {
-				m.dedup.Add(result)
+			if !shouldSuppressMatch(rule, result, content) && !dedup.IsDuplicate(result) {
+				dedup.Add(result)
 				matches = append(matches, result)
 			}
 
 			// Find next match
 			match, err = re.FindNextMatch(match)
 			if err != nil {
-				if strings.Contains(err.Error(), "match timeout") {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-				} else {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+				if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+					return nil, failure
 				}
 				break
 			}
@@ -212,10 +206,9 @@ func (m *PortableRegexpMatcher) matchParallel(content []byte, blobID types.BlobI
 				// Find first match
 				match, err := re.FindStringMatch(contentStr)
 				if err != nil {
-					if strings.Contains(err.Error(), "match timeout") {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-					} else {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+					if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+						results <- result{err: failure}
+						return
 					}
 					continue
 				}
@@ -229,7 +222,7 @@ func (m *PortableRegexpMatcher) matchParallel(content []byte, blobID types.BlobI
 					groups := extractCaptureGroups(match)
 					namedGroups := extractNamedGroups(match, groupNames)
 					matchResult := buildMatchResult(blobID, rule, start, end, groups, namedGroups, content, m.contextLines)
-					populateMatchPolicyMetadata(matchResult, match, groupNames)
+					populateMatchPolicyMetadata(rule, matchResult, match, groupNames)
 					if !shouldSuppressMatch(rule, matchResult, content) {
 						workerMatches = append(workerMatches, matchResult)
 					}
@@ -237,10 +230,9 @@ func (m *PortableRegexpMatcher) matchParallel(content []byte, blobID types.BlobI
 					// Find next match
 					match, err = re.FindNextMatch(match)
 					if err != nil {
-						if strings.Contains(err.Error(), "match timeout") {
-							fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-						} else {
-							fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+						if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+							results <- result{err: failure}
+							return
 						}
 						break
 					}
@@ -272,15 +264,15 @@ func (m *PortableRegexpMatcher) matchParallel(content []byte, blobID types.BlobI
 		estimatedMatches = 10
 	}
 	allMatches := make([]*types.Match, 0, estimatedMatches)
-	m.dedup.Reset()
+	dedup := m.newDeduplicator()
 
 	for r := range results {
 		if r.err != nil {
 			return nil, r.err
 		}
 		for _, match := range r.matches {
-			if !m.dedup.IsDuplicate(match) {
-				m.dedup.Add(match)
+			if !dedup.IsDuplicate(match) {
+				dedup.Add(match)
 				allMatches = append(allMatches, match)
 			}
 		}

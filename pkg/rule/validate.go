@@ -3,8 +3,8 @@ package rule
 import (
 	"fmt"
 	"math"
-	"regexp"
 
+	"github.com/dinosn/leaklens/internal/rulepattern"
 	"github.com/dinosn/leaklens/pkg/types"
 )
 
@@ -32,10 +32,8 @@ func ValidateRule(r *types.Rule) error {
 		return err
 	}
 
-	// Validate pattern is a valid regex
-	_, err := regexp.Compile(r.Pattern)
-	if err != nil {
-		return fmt.Errorf("invalid pattern regex for rule %s: %w", r.ID, err)
+	if _, err := rulepattern.Compile(r); err != nil {
+		return err
 	}
 
 	// Validate StructuralID matches computed value
@@ -45,6 +43,33 @@ func ValidateRule(r *types.Rule) error {
 			r.ID, r.StructuralID, expectedID)
 	}
 
+	return nil
+}
+
+// ValidateCatalog audits a complete rule set before filtering.
+func ValidateCatalog(rules []*types.Rule) error {
+	if err := rulepattern.CheckIDs(rules); err != nil {
+		return err
+	}
+	patterns := make(map[string]string, len(rules))
+	ids := make(map[string]bool, len(rules))
+	for _, r := range rules {
+		if err := ValidateRule(r); err != nil {
+			return err
+		}
+		key := r.ComputeStructuralID()
+		if owner := patterns[key]; owner != "" {
+			return fmt.Errorf("duplicate pattern in %s and %s", owner, r.ID)
+		}
+		patterns[key], ids[r.ID] = r.ID, true
+	}
+	for _, r := range rules {
+		for _, d := range r.DependsOnRule {
+			if !ids[d.RuleID] || d.RuleID == r.ID || d.Variable == "" {
+				return fmt.Errorf("rule %s: invalid dependency %q", r.ID, d.RuleID)
+			}
+		}
+	}
 	return nil
 }
 

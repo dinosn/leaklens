@@ -3,7 +3,9 @@
 package matcher
 
 import (
+	"bytes"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/dinosn/leaklens/pkg/rule"
@@ -115,6 +117,36 @@ func TestNoseyParkerParity_MixedSecrets(t *testing.T) {
 	}
 	require.NoError(t, err)
 
+	// Older local copies used an all-x mask as the fifth positive. The
+	// catalog explicitly treats it as a negative. Verify that distinction,
+	// then use the existing synthetic positive in memory for parity.
+	mask := []byte("sk-" + strings.Repeat("x", 48))
+	hasMask := bytes.Contains(content, mask)
+	if hasMask {
+		r := matcherRuleByID(t, rules, "np.openai.1")
+		hits, err := m.Match(content)
+		require.NoError(t, err)
+		for _, hit := range hits {
+			if hit.RuleID == r.ID && bytes.Contains(hit.Snippet.Matching, mask) {
+				t.Fatal("masked placeholder reported")
+			}
+		}
+		require.NotEmpty(t, r.Examples)
+		positive, err := m.Match([]byte(r.Examples[0]))
+		require.NoError(t, err)
+		var sample []byte
+		for _, hit := range positive {
+			if hit.RuleID == r.ID {
+				sample = hit.SecretValue
+				break
+			}
+		}
+		if len(sample) == 0 {
+			t.Fatal("missing synthetic positive")
+		}
+		content = bytes.Replace(content, mask, sample, 1)
+	}
+
 	// Run scan
 	matches, err := m.Match(content)
 	require.NoError(t, err)
@@ -130,7 +162,10 @@ func TestNoseyParkerParity_MixedSecrets(t *testing.T) {
 		ruleNameCounts[match.RuleName]++
 	}
 
-	// NoseyParker finds 12 on this file, LeakLens should find at least that many
+	if hasMask {
+		require.Positive(t, ruleNameCounts[matcherRuleByID(t, rules, "np.openai.1").Name])
+	}
+	// Keep the five-finding baseline for this mixed fixture.
 	totalFindings := len(seenStructural)
 	assert.GreaterOrEqual(t, totalFindings, 5,
 		"Should find secrets in mixed-secrets.txt, found %d", totalFindings)

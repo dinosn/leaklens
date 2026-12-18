@@ -10,6 +10,7 @@ Use LeakLens only on codebases, repositories, and websites you are authorized to
 
 ## Current Focus
 
+- Offline `leaklens check` for redacted source and build artifact reports in CI. [Usage and v0.3.0 results](docs/local-check.md).
 - CLI scanning for files, directories, Git repositories, direct URLs, and crawled websites.
 - Secret detection with optional live validation.
 - Katana-based web crawling with LeakLens-specific JS/JSON/source-map discovery and URL repair.
@@ -29,10 +30,18 @@ LeakLens supports two install paths:
 `go install` installs from the GitHub repository and writes the binary to `$(go env GOPATH)/bin`.
 Make sure that directory is in your `PATH`.
 
-Use a tagged release for stable version output:
+For a local v0.3.0 checkout, build and run the checker directly.
 
 ```bash
-CGO_ENABLED=1 go install -tags vectorscan github.com/dinosn/leaklens/cmd/leaklens@v0.2.21
+CGO_ENABLED=0 go build -o ./dist/leaklens-local ./cmd/leaklens
+./dist/leaklens-local version
+./dist/leaklens-local check --format json ./config
+```
+
+After the version tag is published, the tagged install is available with Vectorscan.
+
+```bash
+CGO_ENABLED=1 go install -tags vectorscan github.com/dinosn/leaklens/cmd/leaklens@v0.3.0
 ```
 
 Use `@main` to install the latest tested LeakLens branch. The `@main` examples use `GOPROXY=direct` so the moving branch is resolved from GitHub instead of a possibly stale Go module proxy response. Main builds display as `main@<commit>` in `leaklens version`.
@@ -139,7 +148,7 @@ leaklens update --install
 
 `leaklens update --install` preserves the current build mode. A binary built with Vectorscan/Hyperscan runs the vectorscan `go install` command, while a portable binary runs the normal `go install` command. Both use `GOPROXY=direct` so `main` is resolved from GitHub.
 
-Tagged installs report the tag, such as `v0.2.21`. Main branch installs report `main@<commit>` instead of Go's raw pseudo-version.
+Tagged installs report the tag, such as `v0.3.0`. Main branch installs report `main@<commit>` instead of Go's raw pseudo-version.
 
 LeakLens also performs a short `main` branch check when a command starts. The automatic notification is written to stderr so scan output stays parseable. This matches the documented `go install ...@main` install path and reports whether the installed binary is built from the latest `main` commit. If the current build cannot be mapped to a commit, normal scans stay quiet and `leaklens update` reports that state explicitly.
 
@@ -149,6 +158,18 @@ Disable the automatic check for scripted runs:
 leaklens --no-update-check scan path/to/source
 LEAKLENS_NO_UPDATE_CHECK=true leaklens scan path/to/source
 ```
+
+## Offline checks for CI
+
+```bash
+leaklens check ./config
+leaklens check --format json --max-decode-depth 1 --exclude node_modules ./build
+leaklens check --format sarif --fail-on medium ./src > results.sarif
+```
+
+`check` accepts local paths and returns redacted findings. It skips update checks, makes no network requests and writes no datastore. Decoding and failure on findings are opt-in. A low-confidence configuration literal needs review. A successful check does not establish that an artifact is safe to publish.
+
+See the [Go API, limits, rule migrations and regression results](docs/local-check.md). Existing `scan` and `report` outputs can contain sensitive material.
 
 ## Quick Start
 

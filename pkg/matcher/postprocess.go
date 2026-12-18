@@ -2,6 +2,7 @@ package matcher
 
 import (
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -39,10 +40,45 @@ func (m *postProcessingMatcher) MatchWithBlobID(content []byte, blobID types.Blo
 		return nil, err
 	}
 	rule := m.rules[aesPasswordFlowRuleID]
-	if rule == nil {
-		return matches, nil
+	if rule != nil {
+		matches = expandAESPasswordFlowMatches(content, blobID, rule, matches, m.contextLines)
 	}
-	return expandAESPasswordFlowMatches(content, blobID, rule, matches, m.contextLines), nil
+	for _, hit := range matches {
+		hit.Detection = detectionFor(m.rules[hit.RuleID])
+	}
+	sort.Slice(matches, func(i, j int) bool {
+		a, b := matches[i], matches[j]
+		if a.Location.Offset.Start != b.Location.Offset.Start {
+			return a.Location.Offset.Start < b.Location.Offset.Start
+		}
+		if a.Location.Offset.End != b.Location.Offset.End {
+			return a.Location.Offset.End < b.Location.Offset.End
+		}
+		return a.RuleID < b.RuleID
+	})
+	return matches, nil
+}
+
+func detectionFor(r *types.Rule) *types.Detection {
+	d := &types.Detection{Role: r.Role, Confidence: r.Confidence, Reason: "rule policy"}
+	if d.Role == "" {
+		d.Role = "secret"
+		if (r.Visible != nil && !*r.Visible) || slices.Contains(r.Categories, "identifier") {
+			d.Role = "context"
+		}
+	}
+	switch {
+	case d.Role == "context":
+		d.Confidence, d.Reason = "low", "supporting context only"
+	case d.Role == "flow":
+		d.Confidence, d.Reason = "low", "code flow requires review"
+	case d.Confidence != "":
+	case slices.Contains(r.Categories, "fuzzy") || slices.Contains(r.Categories, "generic"):
+		d.Confidence, d.Reason = "low", "heuristic match"
+	default:
+		d.Confidence, d.Reason = "medium", "format match"
+	}
+	return d
 }
 
 func (m *postProcessingMatcher) Close() error {

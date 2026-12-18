@@ -397,7 +397,7 @@ func loadGenericPasswordRules(t *testing.T) []*types.Rule {
 	return loadMatcherRulesByID(t, "np.generic.5", "np.generic.6")
 }
 
-func loadMatcherRulesByID(t *testing.T, ruleIDs ...string) []*types.Rule {
+func loadMatcherRulesByID(t testing.TB, ruleIDs ...string) []*types.Rule {
 	t.Helper()
 
 	loader := rule.NewLoader()

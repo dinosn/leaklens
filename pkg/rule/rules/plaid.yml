@@ -23,7 +23,7 @@ rules:
       - https://plaid.com/docs/api/institutions/
 
   # -------------------------
-  - name: Plaid Secret (Production)
+  - name: Plaid Secret (environment unknown)
     id: kingfisher.plaid.2
     pattern: |
       (?xi)
@@ -48,65 +48,6 @@ rules:
         - test
     examples:
       - 'plaid_secret_key="wuxd6sw7ma4lv10xremyhz7ulf9owc"'
-    references:
-      - https://plaid.com/docs/api/institutions/
-      - https://plaid.com/docs/quickstart/glossary/
-      - https://plaid.com/docs/errors/invalid-input/
-    depends_on_rule:
-      - rule_id: kingfisher.plaid.1
-        variable: CLIENT_ID
-    validation:
-      type: Http
-      content:
-        request:
-          method: POST
-          url: https://production.plaid.com/institutions/get
-          headers:
-            Accept: application/json
-            Content-Type: application/json
-          body: |
-            {
-              "client_id": "{{ CLIENT_ID | json_escape }}",
-              "secret": "{{ TOKEN | json_escape }}",
-              "count": 1,
-              "offset": 0,
-              "country_codes": ["US"]
-            }
-          response_matcher:
-            - report_response: true
-            - type: StatusMatch
-              status: [200]
-            - type: JsonValid
-            # If keys are invalid, Plaid returns INVALID_API_KEYS (HTTP 400).
-            - type: WordMatch
-              negative: true
-              words:
-                - '"INVALID_API_KEYS"'
-
-  - name: Plaid Secret (Sandbox)
-    id: kingfisher.plaid.3
-    pattern: |
-      (?xi)
-      \b
-      plaid
-      (?:.|[\n\r]){0,32}?
-      (?:SECRET|PRIVATE|ACCESS|KEY|TOKEN|ACCESS_KEY)
-      (?:.|[\n\r]){0,32}?
-      \b
-      (
-        [a-z0-9]{30}
-      )
-      \b
-    min_entropy: 3.2
-    confidence: medium
-    pattern_requirements:
-      min_digits: 2
-      min_lowercase: 6
-      ignore_if_contains:
-        - changeme
-        - example
-        - test
-    examples:
       - 'PLAID_SECRET="wuxd6sw7ma4lv10xremyhz7ulf9owc"'
     references:
       - https://plaid.com/docs/api/institutions/
@@ -115,33 +56,6 @@ rules:
     depends_on_rule:
       - rule_id: kingfisher.plaid.1
         variable: CLIENT_ID
-    validation:
-      type: Http
-      content:
-        request:
-          method: POST
-          url: https://sandbox.plaid.com/institutions/get
-          headers:
-            Accept: application/json
-            Content-Type: application/json
-          body: |
-            {
-              "client_id": "{{ CLIENT_ID | json_escape }}",
-              "secret": "{{ TOKEN | json_escape }}",
-              "count": 1,
-              "offset": 0,
-              "country_codes": ["US"]
-            }
-          response_matcher:
-            - report_response: true
-            - type: StatusMatch
-              status: [200]
-            - type: JsonValid
-            # If keys are invalid, Plaid returns INVALID_API_KEYS (HTTP 400).
-            - type: WordMatch
-              negative: true
-              words:
-                - '"INVALID_API_KEYS"'
 
   # -------------------------
   # Plaid access tokens (env-specific)
@@ -230,7 +144,7 @@ rules:
     depends_on_rule:
       - rule_id: kingfisher.plaid.1
         variable: CLIENT_ID
-      - rule_id: kingfisher.plaid.3
+      - rule_id: kingfisher.plaid.2
         variable: PLAID_SECRET
     validation:
       type: Http

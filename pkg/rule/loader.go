@@ -233,6 +233,12 @@ func convertYAMLRule(yr yamlRule) *types.Rule {
 		NegativeExamples:    yr.NegativeExamples,
 		References:          yr.References,
 		Categories:          yr.Categories,
+		Keywords:            yr.Keywords,
+		SecretGroup:         yr.SecretGroup,
+		Confidence:          yr.Confidence,
+		Role:                yr.Role,
+		Visible:             yr.Visible,
+		DependsOnRule:       yr.DependsOnRule,
 		MinEntropy:          yr.MinEntropy,
 		PatternRequirements: yr.PatternRequirements,
 	}

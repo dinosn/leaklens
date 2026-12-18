@@ -111,7 +111,7 @@ func shouldSkipUpdateCheck(cmd *cobra.Command) bool {
 	if cmd == nil {
 		return true
 	}
-	if cmd.CommandPath() == updateCmd.CommandPath() {
+	if cmd.Name() == "check" || cmd.CommandPath() == updateCmd.CommandPath() {
 		return true
 	}
 	if cmd.CommandPath() == versionCmd.CommandPath() {

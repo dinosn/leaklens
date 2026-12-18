@@ -18,8 +18,19 @@ type Rule struct {
 	References          []string             // documentation URLs
 	Categories          []string             // classification tags
 	Keywords            []string             // keywords for Aho-Corasick prefiltering
+	SecretGroup         string               `json:"secret_group,omitempty"`
+	Confidence          string               `json:"confidence,omitempty"`
+	Role                string               `json:"role,omitempty"`
+	Visible             *bool                `json:"visible,omitempty"`
+	DependsOnRule       []RuleDependency     `json:"depends_on_rule,omitempty"`
 	MinEntropy          float64              `json:"min_entropy,omitempty"`
 	PatternRequirements *PatternRequirements `json:"pattern_requirements,omitempty"`
+}
+
+// RuleDependency identifies supporting context, not a requirement for a match.
+type RuleDependency struct {
+	RuleID   string `yaml:"rule_id" json:"rule_id"`
+	Variable string `yaml:"variable" json:"variable"`
 }
 
 // PatternRequirements applies data-driven quality checks after a rule's regex

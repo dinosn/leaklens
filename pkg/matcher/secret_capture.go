@@ -7,20 +7,32 @@ import (
 	"github.com/dlclark/regexp2"
 )
 
-func populateMatchPolicyMetadata(result *types.Match, match *regexp2.Match, groupNames []string) {
+func populateMatchPolicyMetadata(rule *types.Rule, result *types.Match, match *regexp2.Match, groupNames []string) {
 	if result == nil || match == nil {
 		return
 	}
-	result.SecretValue = extractSecretValue(match, groupNames)
+	var capture *regexp2.Capture
+	if rule.SecretGroup != "" {
+		capture = firstGroupCapture(match.GroupByName(rule.SecretGroup))
+	} else {
+		capture = selectedCapture(match, groupNames)
+	}
+	if capture != nil {
+		result.SecretValue = []byte(capture.String())
+		if capture.Index >= match.Index && capture.Index+capture.Length <= match.Index+match.Length {
+			start, end := runeIndexLengthToByteSpan(string(result.Snippet.Matching), capture.Index-match.Index, capture.Length)
+			result.ValueOffset = &types.OffsetSpan{Start: int64(start), End: int64(end)}
+		}
+	}
 	if groups := match.Groups(); len(groups) > 0 {
 		result.CaptureGroupCount = len(groups) - 1
 	}
 	result.HasNamedGroups = hasNamedCaptures(groupNames)
 }
 
-// extractSecretValue mirrors the rule corpus's canonical capture selection:
+// selectedCapture mirrors the rule corpus's canonical capture selection:
 // TOKEN (case-insensitive), first matched named group, group 1, then group 0.
-func extractSecretValue(match *regexp2.Match, groupNames []string) []byte {
+func selectedCapture(match *regexp2.Match, groupNames []string) *regexp2.Capture {
 	if match == nil {
 		return nil
 	}
@@ -55,11 +67,11 @@ func extractSecretValue(match *regexp2.Match, groupNames []string) []byte {
 	return nil
 }
 
-func firstGroupCapture(group *regexp2.Group) []byte {
+func firstGroupCapture(group *regexp2.Group) *regexp2.Capture {
 	if group == nil || len(group.Captures) == 0 {
 		return nil
 	}
-	return []byte(group.Captures[0].String())
+	return &group.Captures[0]
 }
 
 func isNamedCapture(name string) bool {

@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/dinosn/leaklens/internal/rulepattern"
 	"github.com/dinosn/leaklens/pkg/prefilter"
 	"github.com/dinosn/leaklens/pkg/types"
 	"github.com/dlclark/regexp2"
@@ -30,12 +31,13 @@ import (
 // - Each goroutine needs its own scratch space (handled via sync.Pool)
 // - Match() is safe for concurrent calls from multiple goroutines
 type VectorscanMatcher struct {
-	rules        []*types.Rule
-	db           hyperscan.BlockDatabase
-	scratch      *hyperscan.Scratch
-	scratchPool  sync.Pool
-	prefilter    *prefilter.Prefilter
-	contextLines int
+	failOnRuleError bool
+	rules           []*types.Rule
+	db              hyperscan.BlockDatabase
+	scratch         *hyperscan.Scratch
+	scratchPool     sync.Pool
+	prefilter       *prefilter.Prefilter
+	contextLines    int
 
 	// Pattern ID to rule mapping (Hyperscan uses integer IDs)
 	patternToRule map[uint]*types.Rule
@@ -76,19 +78,24 @@ func NewVectorscan(rules []*types.Rule, contextLines int) (*VectorscanMatcher, e
 		return nil, fmt.Errorf("no rules provided")
 	}
 
+	if err := rulepattern.CheckIDs(rules); err != nil {
+		return nil, err
+	}
+
 	m := &VectorscanMatcher{
 		rules:          rules,
 		contextLines:   contextLines,
 		patternToRule:  make(map[uint]*types.Rule),
 		regexCache:     make(map[string]*regexp2.Regexp),
 		groupNameCache: make(map[string][]string),
-		prefilter:      prefilter.New(rules),
 	}
 
 	// Compile patterns into Hyperscan database
 	if err := m.compilePatterns(); err != nil {
 		return nil, fmt.Errorf("compile patterns: %w", err)
 	}
+
+	m.prefilter = prefilter.NewFolded(m.fallbackRules)
 
 	// Only initialize scratch space if we have a Hyperscan database
 	if m.db != nil {
@@ -213,15 +220,10 @@ func (m *VectorscanMatcher) compilePatterns() error {
 
 	// Build regex cache for ALL rules (needed for capture extraction and fallback)
 	for _, rule := range m.rules {
-		re, err := regexp2.Compile(rule.Pattern, regexp2.RE2|regexp2.Multiline)
+		re, err := rulepattern.Compile(rule)
 		if err != nil {
-			// Fallback to Perl-compatible mode
-			re, err = regexp2.Compile(rule.Pattern, regexp2.None)
-			if err != nil {
-				return fmt.Errorf("failed to compile pattern %q for rule %s: %w", rule.Pattern, rule.ID, err)
-			}
+			return err
 		}
-		re.MatchTimeout = 5 * time.Second
 		m.regexCache[rule.Pattern] = re
 		m.groupNameCache[rule.Pattern] = re.GetGroupNames()
 	}
@@ -470,10 +472,8 @@ func (m *VectorscanMatcher) matchChunk(content []byte, blobID types.BlobID, opts
 		// Find all precise matches using regexp2
 		match, err := re.FindStringMatch(contentStr)
 		if err != nil {
-			if strings.Contains(err.Error(), "match timeout") {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-			} else {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+			if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+				return nil, failure
 			}
 			stat.Duration = time.Since(startTime)
 			ruleStats[rule.ID] = stat
@@ -484,7 +484,7 @@ func (m *VectorscanMatcher) matchChunk(content []byte, blobID types.BlobID, opts
 			start, end := regexp2ByteSpan(contentStr, match)
 
 			// Prevent infinite loops on zero-length matches
-			if start <= lastEnd {
+			if start < lastEnd || (start == lastEnd && end == start) {
 				break
 			}
 
@@ -492,10 +492,8 @@ func (m *VectorscanMatcher) matchChunk(content []byte, blobID types.BlobID, opts
 			if start < 0 || end > len(content) || start > end {
 				match, err = re.FindNextMatch(match)
 				if err != nil {
-					if strings.Contains(err.Error(), "match timeout") {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-					} else {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+					if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+						return nil, failure
 					}
 					break
 				}
@@ -515,10 +513,8 @@ func (m *VectorscanMatcher) matchChunk(content []byte, blobID types.BlobID, opts
 
 			match, err = re.FindNextMatch(match)
 			if err != nil {
-				if strings.Contains(err.Error(), "match timeout") {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-				} else {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+				if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+					return nil, failure
 				}
 				break
 			}
@@ -530,7 +526,10 @@ func (m *VectorscanMatcher) matchChunk(content []byte, blobID types.BlobID, opts
 
 	// Match fallback rules using regexp2
 	if len(m.fallbackRules) > 0 {
-		fallbackMatches := m.matchFallbackRules(content, blobID)
+		fallbackMatches, err := m.matchFallbackRules(content, blobID)
+		if err != nil {
+			return nil, err
+		}
 		for _, match := range fallbackMatches {
 			if !dedup.IsDuplicate(match) {
 				dedup.Add(match)
@@ -657,7 +656,7 @@ func (m *VectorscanMatcher) buildMatchFromRegexp2(
 			After:    after,
 		},
 	}
-	populateMatchPolicyMetadata(result, re2match, groupNames)
+	populateMatchPolicyMetadata(rule, result, re2match, groupNames)
 	result.StructuralID = result.ComputeStructuralID(rule.StructuralID)
 	result.FindingID = types.ComputeFindingID(rule.StructuralID, groups)
 
@@ -695,7 +694,7 @@ func (m *VectorscanMatcher) extractGroupsFromMatch(match *regexp2.Match, rule *t
 
 // matchFallbackRules uses regexp2 to match patterns that are incompatible with Hyperscan.
 // It applies prefiltering to only check patterns whose keywords are found in content.
-func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.BlobID) []*types.Match {
+func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.BlobID) ([]*types.Match, error) {
 	var matches []*types.Match
 	contentStr := string(content)
 
@@ -703,18 +702,7 @@ func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.Blob
 	// This dramatically reduces the number of regex executions
 	candidateRules := m.prefilter.Filter(content)
 
-	// Build a set of candidate rule IDs for O(1) lookup
-	candidateSet := make(map[string]bool, len(candidateRules))
-	for _, r := range candidateRules {
-		candidateSet[r.ID] = true
-	}
-
-	for _, rule := range m.fallbackRules {
-		// Skip rules not in candidate set (keyword prefilter rejected them)
-		if !candidateSet[rule.ID] {
-			continue
-		}
-
+	for _, rule := range candidateRules {
 		re := m.regexCache[rule.Pattern]
 		if re == nil {
 			continue
@@ -723,20 +711,17 @@ func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.Blob
 		// Find all matches for this rule
 		match, err := re.FindStringMatch(contentStr)
 		if err != nil {
-			if strings.Contains(err.Error(), "match timeout") {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-			} else {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+			if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+				return nil, failure
 			}
 			continue
 		}
 		lastEnd := -1 // Track last match end to prevent infinite loops on zero-length matches
 		for match != nil {
-			start := match.Index
-			end := start + match.Length
+			start, end := regexp2ByteSpan(contentStr, match)
 
 			// Prevent infinite loops on zero-length matches or matches at same position
-			if start <= lastEnd {
+			if start < lastEnd || (start == lastEnd && end == start) {
 				break
 			}
 
@@ -744,10 +729,8 @@ func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.Blob
 			if start < 0 || end > len(content) || start > end {
 				match, err = re.FindNextMatch(match)
 				if err != nil {
-					if strings.Contains(err.Error(), "match timeout") {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-					} else {
-						fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+					if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+						return nil, failure
 					}
 					break
 				}
@@ -763,17 +746,15 @@ func (m *VectorscanMatcher) matchFallbackRules(content []byte, blobID types.Blob
 
 			match, err = re.FindNextMatch(match)
 			if err != nil {
-				if strings.Contains(err.Error(), "match timeout") {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-				} else {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+				if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+					return nil, failure
 				}
 				break
 			}
 		}
 	}
 
-	return matches
+	return matches, nil
 }
 
 // Close releases all resources associated with the matcher.

@@ -13,7 +13,7 @@ const (
 	SchemaURI   = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 	Version     = "2.1.0"
 	ToolName    = "leaklens"
-	ToolVersion = "0.2.21"
+	ToolVersion = "0.3.0"
 )
 
 // Report is the top-level SARIF report structure
@@ -56,10 +56,11 @@ type ShortDescription struct {
 
 // Result represents a single finding
 type Result struct {
-	RuleID    string     `json:"ruleId"`
-	Level     string     `json:"level"`
-	Message   Message    `json:"message"`
-	Locations []Location `json:"locations"`
+	RuleID     string           `json:"ruleId"`
+	Level      string           `json:"level"`
+	Message    Message          `json:"message"`
+	Locations  []Location       `json:"locations"`
+	Properties *types.Detection `json:"properties,omitempty"`
 }
 
 // Message contains the result message
@@ -89,7 +90,7 @@ type Region struct {
 	StartColumn int     `json:"startColumn"`
 	EndLine     int     `json:"endLine"`
 	EndColumn   int     `json:"endColumn"`
-	Snippet     Snippet `json:"snippet,omitempty"`
+	Snippet     Snippet `json:"snippet,omitzero"`
 }
 
 // Snippet contains the matched text
@@ -156,8 +157,9 @@ func (r *Report) AddResult(match *types.Match, filePath string) {
 	}
 
 	result := Result{
-		RuleID: match.RuleID,
-		Level:  "warning",
+		Properties: match.Detection,
+		RuleID:     match.RuleID,
+		Level:      "warning",
 		Message: Message{
 			Text: match.RuleName,
 		},
@@ -173,6 +175,9 @@ func (r *Report) AddResult(match *types.Match, filePath string) {
 		},
 	}
 
+	if d := match.Detection; d != nil && (d.Role != "secret" || d.Confidence == "low") {
+		result.Level = "note"
+	}
 	r.Runs[0].Results = append(r.Runs[0].Results, result)
 }
 

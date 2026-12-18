@@ -1,5 +1,6 @@
 rules:
   - id: np.redis.1
+    secret_group: password
     name: Redis URI Connection String
     # Hyperscan-compatible pattern (no lookbehind)
     # Comment filtering moved to ignore_if_contains

@@ -12,5 +12,8 @@ func New(cfg Config) (Matcher, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Finding IDs group repeats. Keep each location available to the reporter.
+	base.byLocation = true
+	base.failOnRuleError = cfg.FailOnRuleError
 	return newPostProcessingMatcher(base, cfg), nil
 }

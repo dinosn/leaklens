@@ -1,6 +1,8 @@
 rules:
   - name: Client-Side AES Key Candidate
     id: leaklens.js.crypto.1
+    # Every branch requires one of these literals, including lookahead text.
+    keywords: [g_ac, utf8, enck, aes, crypto, cipher, encryptionkey, secretkey, secret_key]
     pattern: |
       (?x)(?i)
       \b
@@ -311,6 +313,8 @@ rules:
       while avoiding generic key and string matches.
   - name: Client-Side AES Password Encryption Flow
     id: leaklens.js.crypto.2
+    keywords: [ecb]
+    role: flow
     pattern: |
       (?x)(?i)
       \b

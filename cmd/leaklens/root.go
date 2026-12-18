@@ -26,6 +26,7 @@ func init() {
 
 	// Add subcommands
 	rootCmd.AddCommand(scanCmd)
+	rootCmd.AddCommand(newCheckCmd())
 	rootCmd.AddCommand(githubCmd)
 	rootCmd.AddCommand(rulesCmd)
 	rootCmd.AddCommand(reportCmd)

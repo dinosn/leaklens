@@ -62,9 +62,15 @@ func loadData(storePath string) (*exploreData, error) {
 		return nil, fmt.Errorf("retrieving matches: %w", err)
 	}
 
+	rule.ResolveLegacyLabels(ruleMap, findings, matches)
+
 	// Group matches by finding ID (same as report.go:buildFindingMatchMap)
 	matchesByFinding := make(map[string][]*types.Match)
 	for _, m := range matches {
+		if m.FindingID != "" {
+			matchesByFinding[m.FindingID] = append(matchesByFinding[m.FindingID], m)
+			continue
+		}
 		r, ok := ruleMap[m.RuleID]
 		if ok {
 			findingID := types.ComputeFindingID(r.StructuralID, m.Groups)

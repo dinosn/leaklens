@@ -129,6 +129,7 @@ func TestSQLite_GetAllMatchesWithLocation(t *testing.T) {
 	match1 := &types.Match{
 		BlobID:       blobID1,
 		StructuralID: "match1",
+		Detection:    &types.Detection{Role: "secret", Confidence: "low", Reason: "test", Related: []string{"support"}},
 		RuleID:       "np.test.1",
 		Location: types.Location{
 			Offset: types.OffsetSpan{Start: 0, End: 5},
@@ -164,6 +165,12 @@ func TestSQLite_GetAllMatchesWithLocation(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, allMatches, 2)
 
+	one, err := store.GetMatches(blobID1)
+	require.NoError(t, err)
+	require.Len(t, one, 1)
+	assert.Equal(t, match1.Detection, one[0].Detection)
+	assert.Equal(t, rule.Name, one[0].RuleName)
+	assert.Nil(t, one[0].ValidationResult)
 	// Verify both matches have location data
 	for _, m := range allMatches {
 		assert.NotZero(t, m.Location.Source.Start.Line, "Start line should be populated")

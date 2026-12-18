@@ -4,10 +4,8 @@ package matcher
 
 import (
 	"fmt"
-	"os"
-	"strings"
-	"time"
 
+	"github.com/dinosn/leaklens/internal/rulepattern"
 	"github.com/dinosn/leaklens/pkg/types"
 	"github.com/dlclark/regexp2"
 )
@@ -17,15 +15,20 @@ import (
 // Unlike HyperscanMatcher which uses a two-stage pipeline, RegexpMatcher
 // performs pattern matching and capture extraction in a single pass.
 type RegexpMatcher struct {
-	rules        []*types.Rule
-	regexCache   map[string]*regexp2.Regexp
-	contextLines int
+	failOnRuleError bool
+	rules           []*types.Rule
+	regexCache      map[string]*regexp2.Regexp
+	contextLines    int
 }
 
 // NewRegexp creates a new regexp-based matcher.
 func NewRegexp(rules []*types.Rule, contextLines int) (*RegexpMatcher, error) {
 	if len(rules) == 0 {
 		return nil, fmt.Errorf("no rules provided")
+	}
+
+	if err := rulepattern.CheckIDs(rules); err != nil {
+		return nil, err
 	}
 
 	m := &RegexpMatcher{
@@ -36,17 +39,10 @@ func NewRegexp(rules []*types.Rule, contextLines int) (*RegexpMatcher, error) {
 
 	// Pre-compile all patterns to catch errors early
 	for _, rule := range rules {
-		// Try RE2 mode first (safer, no backtracking)
-		re, err := regexp2.Compile(rule.Pattern, regexp2.RE2|regexp2.Multiline)
+		re, err := rulepattern.Compile(rule)
 		if err != nil {
-			// Fallback to default Perl-compatible mode if RE2 fails (for advanced features like (?x))
-			re, err = regexp2.Compile(rule.Pattern, regexp2.None)
-			if err != nil {
-				return nil, fmt.Errorf("failed to compile pattern %q for rule %s: %w", rule.Pattern, rule.ID, err)
-			}
+			return nil, err
 		}
-		// Set timeout to prevent catastrophic backtracking
-		re.MatchTimeout = 5 * time.Second
 		m.regexCache[rule.Pattern] = re
 	}
 
@@ -74,10 +70,8 @@ func (m *RegexpMatcher) MatchWithBlobID(content []byte, blobID types.BlobID) ([]
 		// Find first match
 		match, err := re.FindStringMatch(contentStr)
 		if err != nil {
-			if strings.Contains(err.Error(), "match timeout") {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-			} else {
-				fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+			if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+				return nil, failure
 			}
 			continue
 		}
@@ -135,7 +129,7 @@ func (m *RegexpMatcher) MatchWithBlobID(content []byte, blobID types.BlobID) ([]
 					After:    after,
 				},
 			}
-			populateMatchPolicyMetadata(result, match, groupNames)
+			populateMatchPolicyMetadata(rule, result, match, groupNames)
 
 			// Compute structural ID for deduplication
 			result.StructuralID = result.ComputeStructuralID(rule.StructuralID)
@@ -152,10 +146,8 @@ func (m *RegexpMatcher) MatchWithBlobID(content []byte, blobID types.BlobID) ([]
 			// Find next match
 			match, err = re.FindNextMatch(match)
 			if err != nil {
-				if strings.Contains(err.Error(), "match timeout") {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex timeout on content (skipping rule for this blob)\n", rule.ID)
-				} else {
-					fmt.Fprintf(os.Stderr, "[warn] rule %s regex error (skipping rule for this blob): %v\n", rule.ID, err)
+				if failure := regexFailure(rule.ID, err, m.failOnRuleError); failure != nil {
+					return nil, failure
 				}
 				break
 			}

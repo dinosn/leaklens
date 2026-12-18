@@ -2,6 +2,8 @@ rules:
 
 - name: Cypress Record Key
   id: np.cypress.1
+  pattern_requirements:
+    ignore_if_contains: ["00000000-0000-0000-0000-000000000000"]
 
   pattern: |
     (?xi)

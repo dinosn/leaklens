@@ -136,6 +136,10 @@ func runReport(cmd *cobra.Command, args []string) error {
 		ruleMap[r.ID] = r
 	}
 
+	if extra := rule.ResolveLegacyLabels(ruleMap, findings, matches); extra != nil {
+		rules = append(rules, extra)
+	}
+
 	var jsIntelFindings []*jsintel.StoredFinding
 	if reportIncludeJSIntel {
 		jsIntelFindings, err = s.GetJSIntelFindings()
@@ -196,6 +200,10 @@ func validateReportOptions() error {
 func buildFindingMatchMap(findings []*types.Finding, matches []*types.Match, ruleMap map[string]*types.Rule) map[string][]*types.Match {
 	matchesByFinding := make(map[string][]*types.Match)
 	for _, m := range matches {
+		if m.FindingID != "" {
+			matchesByFinding[m.FindingID] = append(matchesByFinding[m.FindingID], m)
+			continue
+		}
 		r, ok := ruleMap[m.RuleID]
 		if ok {
 			findingID := types.ComputeFindingID(r.StructuralID, m.Groups)
@@ -546,6 +554,10 @@ func outputReportHuman(cmd *cobra.Command, findings []*types.Finding, matches []
 
 		// Matches for this finding
 		findingMatches := matchesByFinding[f.ID]
+		if len(findingMatches) > 0 && findingMatches[0].Detection != nil {
+			d := findingMatches[0].Detection
+			fmt.Fprintf(out, "Detection [%s, %s] %s\n", d.Role, d.Confidence, d.Reason)
+		}
 		if len(findingMatches) > 3 {
 			fmt.Fprintf(out, "Showing 3/%d matches:\n", len(findingMatches))
 			findingMatches = findingMatches[:3]

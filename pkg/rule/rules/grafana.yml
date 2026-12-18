@@ -34,6 +34,8 @@ rules:
 
 - name: Grafana Cloud API Token
   id: np.grafana.2
+  pattern_requirements:
+    ignore_if_contains: ["EXAMPLE"]
 
   pattern: |
     (?x)
@@ -65,6 +67,8 @@ rules:
 
 - name: Grafana Service Account Token
   id: np.grafana.3
+  pattern_requirements:
+    ignore_if_contains: ["invalidinvalid"]
 
   pattern: |
     (?x)

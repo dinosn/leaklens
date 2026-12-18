@@ -13,6 +13,12 @@ type yamlRule struct {
 	NegativeExamples    []string                   `yaml:"negative_examples,omitempty"`
 	References          []string                   `yaml:"references,omitempty"`
 	Categories          []string                   `yaml:"categories,omitempty"`
+	Keywords            []string                   `yaml:"keywords,omitempty"`
+	SecretGroup         string                     `yaml:"secret_group,omitempty"`
+	Confidence          string                     `yaml:"confidence,omitempty"`
+	Role                string                     `yaml:"role,omitempty"`
+	Visible             *bool                      `yaml:"visible,omitempty"`
+	DependsOnRule       []types.RuleDependency     `yaml:"depends_on_rule,omitempty"`
 	MinEntropy          float64                    `yaml:"min_entropy,omitempty"`
 	PatternRequirements *types.PatternRequirements `yaml:"pattern_requirements,omitempty"`
 }

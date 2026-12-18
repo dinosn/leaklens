@@ -1,6 +1,8 @@
 rules:
   - name: BrowserStack Access Key
     id: np.browserstack.1
+    pattern_requirements:
+      ignore_if_contains: ["xxxxxxxxxxxxxxxxxxxx"]
     pattern: |
       (?xi)
       \b(?:browserstack|BROWSERSTACK)

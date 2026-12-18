@@ -8,5 +8,6 @@ func New(cfg Config) (Matcher, error) {
 	if err != nil {
 		return nil, err
 	}
+	base.failOnRuleError = cfg.FailOnRuleError
 	return newPostProcessingMatcher(base, cfg), nil
 }

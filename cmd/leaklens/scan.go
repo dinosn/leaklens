@@ -1469,9 +1469,15 @@ func printFileMatches(cmd *cobra.Command, sty *styles, prov types.Provenance, ma
 	fmt.Fprintf(out, "%s%s\n", sty.metadata.Sprint(header), sty.metadata.Sprint(strings.Repeat("─", padLen)))
 
 	for _, match := range matches {
-		ruleName := match.RuleID
-		if r, ok := ruleMap[match.RuleID]; ok {
-			ruleName = r.Name
+		ruleName := match.RuleName
+		if ruleName == "" {
+			ruleName = match.RuleID
+			if r, ok := ruleMap[match.RuleID]; ok {
+				ruleName = r.Name
+			}
+		}
+		if d := match.Detection; d != nil {
+			ruleName += fmt.Sprintf(" [%s, %s]", d.Role, d.Confidence)
 		}
 
 		lineInfo := ""

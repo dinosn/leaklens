@@ -2,6 +2,8 @@ rules:
 
 - name: Zendesk API Token
   id: np.zendesk.1
+  pattern_requirements:
+    ignore_if_contains: ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]
 
   pattern: |
     (?xi)

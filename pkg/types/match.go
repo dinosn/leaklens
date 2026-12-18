@@ -21,6 +21,19 @@ type Match struct {
 	HasNamedGroups    bool              `json:"-"` // whether the compiled pattern declares named groups
 	Snippet           Snippet
 	ValidationResult  *ValidationResult `json:"validation_result,omitempty"`
+	Detection         *Detection        `json:"detection,omitempty"`
+	ValueOffset       *OffsetSpan       `json:"-"` // Relative to the match, before any source remapping.
+}
+
+// Detection is local evidence only. It contains rule IDs, never captured text.
+type Detection struct {
+	Confidence string   `json:"confidence"`
+	Role       string   `json:"role"`
+	Reason     string   `json:"reason"`
+	Related    []string `json:"related_rules,omitempty"`
+	Alternates []string `json:"alternate_rules,omitempty"`
+	Encodings  []string `json:"encodings,omitempty"`
+	Depth      int      `json:"decode_depth,omitempty"`
 }
 
 // ComputeStructuralID computes content-based unique ID.

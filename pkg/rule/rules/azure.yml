@@ -232,7 +232,8 @@ rules:
 
 
 - name: Azure Cognitive Services Host
-  id: np.azure.6
+  id: np.azure.cognitive-host.1
+  role: context
 
   pattern: |
     (?xi)

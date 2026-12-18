@@ -22,6 +22,9 @@ func shouldSuppressMatch(rule *types.Rule, match *types.Match, content []byte) b
 		return false
 	}
 
+	if rule != nil && rule.SecretGroup != "" && len(match.SecretValue) == 0 {
+		return true
+	}
 	candidate := matchSecretCandidate(match)
 	if isTemplatePlaceholder(string(candidate)) || failsRuleMatchPolicy(rule, match, candidate) {
 		return true
@@ -34,6 +37,12 @@ func shouldSuppressMatch(rule *types.Rule, match *types.Match, content []byte) b
 		}
 		return isGenericPasswordUIPrompt(string(match.Groups[0])) ||
 			isInputTypeTranslationLabel(match, content)
+	case "np.azure.cognitive-host.1":
+		switch strings.ToLower(string(candidate)) {
+		case "example.cognitiveservices.azure.com", "test.cognitiveservices.azure.com":
+			return true
+		}
+		return false
 	case "np.linkedin.3":
 		return !hasLinkedInAccessTokenContext(match, content)
 	case "leaklens.js.client-secret.1":
@@ -78,6 +87,11 @@ func failsRuleMatchPolicy(rule *types.Rule, match *types.Match, candidate []byte
 		policyInput = match.Snippet.Matching
 	}
 	value := string(policyInput)
+	// Explicit capture policies measure the field itself. Ignore markers and
+	// checksums retain their original surrounding context.
+	if rule.SecretGroup != "" {
+		value = string(candidate)
+	}
 
 	if requirements.MinDigits != nil && countASCII(value, isASCIIDigit) < *requirements.MinDigits {
 		return true
@@ -104,6 +118,7 @@ func failsRuleMatchPolicy(rule *types.Rule, match *types.Match, candidate []byte
 		}
 	}
 
+	value = string(policyInput)
 	lower := strings.ToLower(value)
 	for _, ignored := range requirements.IgnoreIfContains {
 		ignored = strings.TrimSpace(ignored)
@@ -550,6 +565,12 @@ func isGenericPasswordUIPrompt(value string) bool {
 	}
 
 	lower := strings.ToLower(normalized)
+	compact := strings.NewReplacer("-", "", "_", "", ".", "", " ", "").Replace(lower)
+	switch compact {
+	case "currentpassword", "newpassword", "autocompletepassword", "passwordhelptext",
+		"passwordvalidationmessage", "passworteingeben", "motdepasseoublié":
+		return true
+	}
 	if !strings.Contains(lower, "password") {
 		return false
 	}
@@ -567,7 +588,26 @@ func isGenericPasswordUIPrompt(value string) bool {
 		"placeholder",
 		"label",
 		"repeat",
+		"retype",
+		"must contain",
 	})
+}
+
+// IsConfigurationReference recognizes common UI strings, references and
+// placeholders. Keep the policy shared with the local configuration check.
+func IsConfigurationReference(value string) bool {
+	v := strings.ToLower(strings.TrimSpace(value))
+	if v == "" || isTemplatePlaceholder(v) || isGenericPasswordUIPrompt(v) ||
+		strings.Contains(v, "xxxxxxxxxxxxxxxxxxxx") || v == "00000000-0000-0000-0000-000000000000" {
+		return true
+	}
+	for _, prefix := range []string{"$", "process.env.", "import.meta.", "window.", "config.", "settings.",
+		"vault://", "secret-manager://", "reference.", "your_", "replace_", "example_", "__insert_", "<"} {
+		if strings.HasPrefix(v, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func normalizePromptCandidate(value string) string {

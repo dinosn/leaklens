@@ -1,7 +1,8 @@
 rules:
 
 - name: Azure Notification Hub Access Key
-  id: np.azure.6
+  id: np.azure.notification-hub.1
+  confidence: low
 
   pattern: |
     (?x)
